@@ -248,7 +248,7 @@ const use = record => {
   assert.match(w.document.querySelector('#nb-save-status').textContent,/저장됨/);
   run('toggleNotebook(false)');
   assert.equal(w.document.querySelector('#nb-editor'),null);
-  assert.ok(w.document.querySelector('.notebook-launch'));
+  assert.ok(w.document.querySelector('.qmemo'));
 
   use(fixture({recs:[{ts:123,dur:5,transcript:'확인한 음성 기록'}]}));
   const initialMemo=run('people[0].memo');

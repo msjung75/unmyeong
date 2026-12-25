@@ -14,7 +14,7 @@
 <style>
 :root{
   --bg:#eef0f4; --card:#fff; --navy:#1e3a5f; --ink:#222; --sub:#8a8f98;
-  --wood:#85c1a1; --fire:#e05a4e; --earth:#f0c24f; --metal:#d4d6da; --water:#7b90ad;
+  --wood:#4a9470; --fire:#e05a4e; --earth:#f0c24f; --metal:#d4d6da; --water:#7b90ad;
   --line:#eceef2;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1056,9 +1056,6 @@ body{color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:br
 .modal .f-row input[type=text]{border-color:#d3d9e0;border-radius:var(--rc);min-height:50px;font-size:17px}
 .modal .f-row input:focus,.modal .f-row textarea:focus{outline:0;border-color:var(--navy)}
 .modal ::placeholder{color:#79838e}
-.modal #pasteRow,.modal #pasteRow textarea,.modal #pasteRow button{border-radius:var(--rc)!important}
-.modal #pasteRow{background:var(--soft)!important;padding:14px!important}
-.modal #pasteRow button{min-height:46px;font-size:15px!important;font-weight:600!important}
 .modal .seg button{min-height:44px;font-size:16px}
 .gclose{background:var(--soft);color:var(--navy);border-radius:999px;font-size:14px;font-weight:600;padding:8px 14px}
 .graph-modal .relbar{background:#f3f5f7;border-radius:7px}
@@ -1108,11 +1105,112 @@ body{color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:br
 #app #main.with-notebook .card-pillars{padding-inline:8px}
 #app #main.with-notebook .compare-inline{gap:4px 3px}
 #app #main.with-notebook .compare-inline .hid button{font-size:clamp(12px,2.7cqw,18px);padding:0}
-#app #main.with-notebook .card-pillars .relbar{gap:1px;padding:1px 0}
-#app #main.with-notebook .card-pillars .relbar button{padding:0;flex:0 1 auto}
-#app #main.with-notebook .card-pillars .relbar button>:is(i,b){zoom:.8}
+#app #main.with-notebook .card-pillars .relbar button{gap:1px}
+#app #main.with-notebook .card-pillars .relbar .rg>:is(i,b){zoom:.8}
 #app #main.with-notebook .card-pillars .relbar sup{font-size:8px;margin-left:-2px;letter-spacing:-.05em}
 }
+/* ===== v1.69 점검에서 찾은 여덟 가지: 계산과 저장은 그대로 ===== */
+@media screen{
+/* 목록 끝 사람의 ✕가 + 버튼 위로 올라올 자리 */
+#app #main[data-view=list]{padding-bottom:calc(176px + env(safe-area-inset-bottom))}
+/* 관계 표시와 지장간: 줄 하나가 버튼 하나 */
+#app #main .card-pillars .relbar{height:26px;min-height:26px;padding:0;overflow:hidden}
+#app #main .card-pillars .relbar button{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;height:100%;min-width:0;padding:0;border-radius:7px}
+.relbar .rg{display:inline-flex;align-items:center;gap:1px;flex-shrink:1;min-width:0}
+.relbar button:focus-visible{outline:2px solid #5281a2;outline-offset:-2px}
+.hid button,#app #main .card-pillars .compare-inline .hid button{width:100%;height:100%;min-height:24px;padding:0;gap:0;border-radius:7px;justify-content:center}
+.hid button i{font-style:normal;flex:none;padding:0 .02em}
+/* 좁은 칸에 표시가 셋이면 개수 숫자는 빼고, 누르면 나오는 목록에서 본다 */
+@media(max-width:899px){.relbar button:has(.rg:nth-child(3)) sup,.cols-7 .relbar sup,.cols-8 .relbar sup,.with-notebook .relbar sup{display:none}}
+/* 작은 초록 칩은 글자가 작아 한 단계 더 진하게 */
+.chip.e0{background:#33795a}
+/* 설명 창의 흐린 회색 글자 */
+.graph-modal [style*="color:#9aa0a8"],.graph-modal [style*="color:#8a8f98"],.graph-modal :is(.rel-pos,.cmp-role,.memo-label,.memo-label span,.mc-name small,.tl-gz,.gnote,.muted,.rel-period),.graph-modal .graph-time label,.graph-modal .hidden-detail span:last-child,.graph-modal .pcol :is(.role,.gs,.agecap){color:var(--mute)!important}
+.graph-modal .hidden-detail span:last-child{font-size:14px}
+.graph-modal .hidden-detail{padding:12px 0 4px}
+.graph-modal .hid-item+.hid-item{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+.graph-modal .hid-item p{font-size:16px;line-height:1.6;margin:2px 0}
+#graphSvgWrap svg{display:block;overflow:visible}
+#graphSvgWrap .gnode text{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+#graphSvgWrap .gnode text.gl{stroke:none}
+/* 삭제 확인과 되돌리기 */
+.del-note{font-size:16px;line-height:1.7;color:var(--ink2);margin:4px 0 18px}
+.del-btns{display:flex;gap:8px}
+.del-btns button{flex:1;margin:0!important}
+.btn-del{border:0;border-radius:var(--rc);min-height:50px;font:inherit;font-size:16px;font-weight:600;background:#b93a30;color:#fff;cursor:pointer}
+#undoBar{position:fixed;left:50%;bottom:164px;transform:translateX(-50%);z-index:45;display:none;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px);background:#1e2837;color:#fff;border-radius:var(--rc);padding:4px 6px 4px 18px;font-size:15px}
+#undoBar.show{display:flex}
+#undoBar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#undoBar button{border:0;background:none;color:#bcd8f5;font:inherit;font-weight:700;min-height:44px;min-width:44px;padding:0 12px;white-space:nowrap;cursor:pointer}
+}
+/* ===== 화면 구성 개선: 자주 하는 일을 한두 번에. 색, 타일, 카드 모양은 그대로 ===== */
+@media screen{
+/* 명식: 볼 운 고르기 */
+#app .fseg{display:flex;background:#e9edf1;border-radius:var(--rc);padding:3px;margin-bottom:10px}
+#app .fseg button{flex:1;min-width:0;min-height:42px;padding:0 2px;font-size:16px;letter-spacing:-.02em}
+#app .fstep{display:flex;align-items:center;gap:2px;margin:0 0 8px}
+#app .fstep button{border:0;background:var(--soft);color:var(--navy);border-radius:var(--rc);min-width:44px;min-height:44px;font:inherit;font-size:22px;cursor:pointer;flex:none}
+#app .fstep b{flex:1;min-width:0;text-align:center;font-size:17px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+#app .fstep .frel{font-size:14px;font-weight:600;padding:0 10px;margin-left:8px;background:none;box-shadow:inset 0 0 0 1px #cbd4dd}
+#app .fstep .frel[aria-pressed=true]{background:var(--navy);color:#fff;box-shadow:none}
+@media(max-width:699px){
+ #app #main .card-pillars .cols-7{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 3px}
+ #app #main .card-pillars .cols-8{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px 3px}
+ #app #main[data-view=home] .card-pillars:has(.cols-7,.cols-8){padding-inline:8px}
+ .cols-7 .fortune-2,.cols-8 :is(.fortune-2,.fortune-3){display:block}
+ #app #main .card-pillars :is(.cols-7,.cols-8) .hid button{font-size:clamp(11.5px,3.5cqw,15px)}
+ .cols-7 .fortune-4,.cols-8 .fortune-4{padding-right:2px!important}
+ .cols-8 .relbar .rg>:is(i,b),.cols-7 .relbar .rg>:is(i,b){zoom:.85}
+ .cols-8 .relbar button,.cols-7 .relbar button{gap:1px!important}
+ .sin-grid.cols-7{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 3px}.sin-grid.cols-8{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px 3px}
+ .sin-grid.cols-7 .sin-2,.sin-grid.cols-8 .sin-wide{display:block}
+ .sin-grid:is(.cols-7,.cols-8) .sin-cell button{word-break:break-all}
+}
+/* 명식: 표 바로 아래 세 버튼, 그 아래 대운 세운 월운 */
+.home-secondary{order:2!important}.home-extras{order:3!important}
+#app .quick-row{display:flex;gap:8px;margin-bottom:8px}
+#app .quick-row button{flex:1;border:0;border-radius:var(--rc);background:#fff;color:var(--navy);font:inherit;font-size:16px;font-weight:600;min-height:48px;padding:0 6px;cursor:pointer;white-space:nowrap}
+#app .quick-row .qmemo{flex:1.7;background:var(--navy);color:#fff}
+#app .quick-row small{font-size:14px;font-weight:400;opacity:.85;margin-left:4px}
+/* 월운은 여섯 달씩 두 줄 */
+@media(max-width:899px){
+ #app #main .strip.m12{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:row;gap:8px 4px}
+ #app #main .strip.m12 .mini{height:clamp(34px,9vw,46px);font-size:clamp(23px,6.4vw,31px)}
+ #app #main .strip.m12 :is(.num,.stg,.sub,.sub2){font-size:14px;letter-spacing:-.03em}
+}
+/* 홈과 메모의 사람 찾기 */
+#app .find{display:block;width:100%;min-height:52px;border:1px solid transparent;border-radius:var(--rc);background:#fff;color:var(--ink);font:inherit;font-size:17px;padding:0 16px;margin-bottom:12px;-webkit-appearance:none;appearance:none}
+#app .find:focus{outline:0;border-color:var(--navy)}
+#app .find::placeholder{color:#6f7a86}
+#app .hit{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;border:0;border-radius:var(--rc);background:#fff;color:var(--ink);font:inherit;text-align:left;padding:8px 14px;margin-bottom:6px;cursor:pointer}
+#app .hit i{font-style:normal;flex:none;width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:600;color:#fff}
+#app .hit span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .hit b{font-size:17px;font-weight:600}
+#app .hit small{display:block;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+#app .today-line{background:var(--navy);color:#fff;border-radius:var(--r);padding:16px 18px;display:flex;align-items:center;gap:12px}
+#app .today-line div{flex:1;min-width:0}
+#app .today-line b{display:block;font-size:21px;font-weight:700;letter-spacing:-.02em}
+#app .today-line p{font-size:15px;line-height:1.55;color:#dbe4ec;margin:3px 0 0}
+#app .today-line .soft-btn{background:rgba(255,255,255,.14);color:#fff;flex:none}
+/* 메모 탭 */
+#app .memo-seg{margin-bottom:12px;display:flex;background:#e9edf1}
+#app .memo-seg button{flex:1;min-height:44px;font-size:16px}
+#app .memo-who{display:flex;gap:8px;margin-bottom:12px}
+#app .memo-who select{flex:1;min-width:0;margin:0;font-weight:600;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231e3a5f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;padding-right:38px}
+#app .memo-who button{flex:none;border:0;border-radius:var(--rc);background:var(--navy);color:#fff;font:inherit;font-size:16px;font-weight:600;padding:0 16px;min-height:52px;cursor:pointer}
+#app .memo-who+.card .memo-review-item:first-child{border-top:0}
+/* 알림은 위쪽에, 읽을 만큼 */
+.toast{top:calc(14px + env(safe-area-inset-top));bottom:auto;line-height:1.5;text-align:center}
+/* 누를 때 화면이 커지지 않게 입력칸 글자는 16 이상 */
+#g-search,#fam-search,#fam-label,.fam-period input,.pw-row input,.nb-context select,#app .nb-year,#app .nb-select,#now-date,#now-time,#acc-rd select,.graph-modal select,.graph-modal textarea,.graph-modal input[type=text]{font-size:16px!important}
+}
+#app .od-badge{gap:4px 8px}#app .od-badge span{flex:1;min-width:150px}
+.od-badge em{font-style:normal;font-weight:600;background:var(--navy);color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;white-space:nowrap;margin-left:auto}.od-badge em[hidden]{display:none}
+.od-badge[data-phase=login] em,.od-badge[data-phase=conflict] em{background:#a3372b}
+.od-line{font-size:16px;line-height:1.55;margin:4px 0 10px;color:var(--ink,#1d2530);overflow-wrap:anywhere}
+.od-card .btn-primary+.btn-ghost,.od-card .btn-ghost+.btn-ghost{margin-top:8px}
+#cloudSettings details,.bk-card details{margin-top:12px}#cloudSettings summary,.bk-card summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:600;color:var(--navy)}
+#cloudSettings summary::before,.bk-card summary::before{content:'＋';margin-right:8px;font-weight:400}#cloudSettings details[open]>summary::before,.bk-card details[open]>summary::before{content:'－'}
 </style>
 </head>
 <body>
@@ -1131,15 +1229,10 @@ body{color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:br
 </div>
 
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeForm()">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="사람 정보 입력">
     <h2 id="formTitle">새 사람 등록</h2>
-    <div class="f-row" id="pasteRow" style="background:#f4f7fb;border-radius:12px;padding:11px">
-      <label style="color:var(--navy)">📋 문자 붙여넣기 — 자동 인식</label>
-      <textarea id="f-paste" placeholder="예: 83년 5월12일 새벽2시50분 김기남" style="width:100%;border:1px solid #cfd9e6;border-radius:9px;padding:10px;font-size:15px;font-family:inherit;min-height:52px;resize:vertical"></textarea>
-      <button type="button" style="width:100%;margin-top:6px;border:none;background:var(--navy);color:#fff;border-radius:9px;padding:10px;font-size:14px;font-weight:700;cursor:pointer" onclick="parsePaste()">↓ 아래 칸에 자동 입력</button>
-    </div>
-    <div class="f-row"><label>이름</label><input type="text" id="f-name" placeholder="이름"></div>
-    <div class="f-row"><label>소속·직책 <small style="color:#b8bdc4">선택 — 검색에 사용됩니다</small></label><input type="text" id="f-tag" placeholder="예: 하이트 전무, 종로기업 대표, 대구 거래처"></div>
+    <div class="f-row"><label for="f-name">이름</label><input type="text" id="f-name" placeholder="이름"></div>
+    <div class="f-row"><label for="f-tag">소속·직책 <small style="color:#b8bdc4">선택 — 검색에 사용됩니다</small></label><input type="text" id="f-tag" placeholder="예: 하이트 전무, 종로기업 대표, 대구 거래처"></div>
     <div class="f-row"><label>성별</label>
       <div class="seg" id="f-gender">
         <button data-v="M" class="on">남자</button><button data-v="F">여자</button>
@@ -1148,19 +1241,20 @@ body{color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:br
       <div class="seg" id="f-cal">
         <button data-v="S" class="on">양력</button><button data-v="L">음력</button><button data-v="LL">음력(윤달)</button>
       </div></div>
-    <div class="f-row"><label>생년월일 — 숫자만 입력</label><input type="text" id="f-date" inputmode="numeric" placeholder="예: 19831212" maxlength="10"></div>
-    <div class="f-row"><label>출생 시간 — 모르면 비워두세요</label><input type="text" id="f-time" inputmode="numeric" placeholder="예: 0900 또는 9:00" maxlength="5">
+    <div class="f-row"><label for="f-date">생년월일 — 숫자만 입력</label><input type="text" id="f-date" inputmode="numeric" placeholder="예: 19840105" maxlength="10"></div>
+    <div class="f-row"><label for="f-time">출생 시간 — 모르면 비워두세요</label><input type="text" id="f-time" inputmode="numeric" placeholder="예: 0900 또는 9:00" maxlength="5">
       <div class="chk"><input type="checkbox" id="f-twin"><label for="f-twin" style="margin:0;font-size:14.5px;color:#444">쌍둥이 동생 — 차시법 적용 <small style="color:#9aa0a8">(같은 시진에 태어난 동생을 다음 시진으로 계산)</small></label></div></div>
-    <div class="f-row"><label>메모</label><input type="text" id="f-memo" placeholder="관계, 특이사항 등 (선택)"></div>
+    <div class="f-row"><label for="f-memo">메모</label><input type="text" id="f-memo" placeholder="관계, 특이사항 등 (선택)"></div>
     <button class="btn-primary" onclick="saveForm()">저장</button>
     <button class="btn-ghost" id="f-quick" style="border:1.5px dashed #b8bdc4;color:#1e3a5f;font-weight:700" onclick="saveForm(true)">👁 저장 없이 한번 보기</button>
     <button class="btn-ghost" onclick="closeForm()">취소</button>
   </div>
 </div>
-<div class="toast" id="toast"></div>
+<div id="undoBar" role="status"><span></span><button type="button" onclick="undoDelete()">되돌리기</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="modal-bg" id="graphBg" style="align-items:center" onclick="if(event.target===this)closeGraph()">
-  <div class="graph-modal">
+  <div class="graph-modal" role="dialog" aria-modal="true" aria-label="관계도">
     <div class="graph-head"><b>관계도</b>
       <button class="gclose" onclick="closeGraph()">닫기</button>
     </div>
@@ -1190,15 +1284,15 @@ body{color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:br
 </div>
 
 <div class="modal-bg" id="cmpBg" style="align-items:center" onclick="if(event.target===this)closeCompare()">
-  <div class="graph-modal" id="cmpBody"></div>
+  <div class="graph-modal" id="cmpBody" role="dialog" aria-modal="true" aria-label="사주 비교"></div>
 </div>
 
 <div class="modal-bg" id="nowBg" style="align-items:center" onclick="if(event.target===this)closeNow()">
-  <div class="graph-modal" id="nowBody"></div>
+  <div class="graph-modal" id="nowBody" role="dialog" aria-modal="true" aria-label="현재 운"></div>
 </div>
 
-<div class="modal-bg" id="infoBg" style="align-items:center;z-index:60" onclick="if(event.target===this)closeInfo()">
-  <div class="graph-modal" id="infoBody" style="max-width:430px"></div>
+<div class="modal-bg" id="infoBg" style="align-items:center;z-index:60" onclick="if(event.target===this&&!justAsked())closeInfo()">
+  <div class="graph-modal" id="infoBody" role="dialog" aria-modal="true" aria-label="설명" style="max-width:430px"></div>
 </div>
 
 <div id="setupGate">
@@ -1923,12 +2017,13 @@ function showWelcome(){
   const sub = $('#setup-sub'), body = $('#setup-body');
   $('#setup-title').textContent = '운명공부 시작하기';
   sub.textContent = '데이터는 이 기기 안에 자동으로 저장됩니다';
-  body.innerHTML = '<div class="guide"><b>자동 저장과 별도 백업을 함께 사용하세요</b>'
+  body.innerHTML = '<div class="guide"><b>기록은 이렇게 보관됩니다</b>'
     + '<ol><li>입력하시는 즉시 이 기기에 <b>자동 저장</b>됩니다</li>'
     + '<li>앱 업데이트 시에는 같은 주소·브라우저의 데이터를 유지합니다. 다만 브라우저 데이터 삭제·기기 분실·저장공간 정리 때는 사라질 수 있습니다</li>'
-    + '<li>중요한 기록을 추가한 뒤와 기기를 바꾸기 전에 <b>설정 → 백업</b>에서 파일로 내보내세요. 자동 복구 지점도 같은 기기에 있으므로 별도 파일 백업을 대신하지 않습니다</li></ol>'
-    + '<div class="gnote">이전에 쓰던 백업 파일이 있으시면 아래에서 지금 불러오세요.</div></div>'
-    + '<button class="btn-primary" style="width:100%;margin-top:12px" onclick="closeSetupGate();$(\'#importFile\').click()">기존 백업 파일 가져오기</button>'
+    + '<li><b>원드라이브</b>에 연결하면 다른 기기와 저절로 맞춰지고, 기기를 잃어버려도 기록이 남습니다</li></ol>'
+    + '</div>'
+    + (window.ugCloud?'<button class="btn-primary" style="width:100%;margin-top:12px" onclick="closeSetupGate();ugCloud.login()">다른 기기에서 쓰던 기록 불러오기 (원드라이브)</button>':'')
+    + '<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="closeSetupGate();go(\'settings\');$(\'#importFile\').click()">백업 파일 가져오기</button>'
     + '<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="closeSetupGate()">그냥 시작하기</button>';
   if (!$('#setupGate').classList.contains('show')) pushNav({v:view, pid:currentId, m:'setup'});
   $('#setupGate').classList.add('show');
@@ -1980,7 +2075,7 @@ async function removeLock(){
   await persistAll();
   toast('잠금이 해제되었습니다'); render();
 }
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),Math.max(3200,String(msg).length*110)); }
 
 /* ---------- 대시보드 · 만세력 · 선택형 관계 ---------- */
 function koreaDate(ms=Date.now()) { const d=new Date(ms+9*3600000);return {y:d.getUTCFullYear(),mo:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),min:d.getUTCMinutes()}; }
@@ -2044,20 +2139,32 @@ function allDashboardNotes(){
  return people.filter(p=>!p._temp).flatMap(p=>unifiedNotes(p).filter(n=>n.text||n.title).map(n=>({...n,pid:p.id,name:p.name,label:[n.year?n.year+'년':'',n.title||'메모',n.kind==='expected'?'예상':n.kind==='actual'?'실제':'',n.done?'실현 확인':''].filter(Boolean).join(' · '),at:n.updatedAt||n.createdAt||0}))).sort((a,b)=>b.at-a.at);
 }
 function openDashboardNote(i){const n=allDashboardNotes()[i];if(!n)return;openPerson(n.pid);openNotebook(n.mode,n.year,n.id);}
+function findPeople(q){q=(q||'').trim().toLowerCase();return people.filter(p=>!p._temp&&(!q||p.name.toLowerCase().includes(q)||(p.tag||'').toLowerCase().includes(q)||String(p.y).includes(q))).sort((a,b)=>(b.viewedAt||0)-(a.viewedAt||0));}
+function dashPeople(q){
+ if(!(q||'').trim()){
+  const recent=findPeople('').slice(0,6);
+  return '<div class="section-row"><h2>최근 본 명식</h2><button class="text-btn" onclick="go(\'list\')">전체 '+people.filter(p=>!p._temp).length+'명 ›</button></div><div class="recent-grid">'
+  +recent.map(p=>{const c=computed(p),d=c.pillars.day;return '<button class="recent-person" onclick="openPerson('+esc(JSON.stringify(p.id))+')"><b>'+esc(p.name)+'</b><small>'+c.solar.y+'.'+pad2(c.solar.mo)+'.'+pad2(c.solar.d)+'</small><span class="day-pair"><i class="e'+E.STEM_ELEM[d.stem]+'">'+E.STEMS[d.stem]+'</i><i class="e'+E.BRANCH_ELEM[d.branch]+'">'+E.BRANCHES[d.branch]+'</i></span></button>';}).join('')+(recent.length?'':'<p class="muted">명식을 등록하면 여기에 표시됩니다.</p>')+'</div>';
+ }
+ const hits=findPeople(q);
+ return hits.slice(0,20).map(p=>{const c=computed(p),d=c.pillars.day;return '<button class="hit" onclick="openPerson('+esc(JSON.stringify(p.id))+')"><i class="e'+E.STEM_ELEM[d.stem]+'">'+E.STEMS[d.stem]+'</i><span><b>'+esc(p.name)+'</b><small>'+(p.tag?esc(p.tag)+' · ':'')+(p.gender==='M'?'남':'여')+' · '+koreanAge(c.solar.y)+'세 · '+c.solar.y+'.'+pad2(c.solar.mo)+'.'+pad2(c.solar.d)+'</small></span></button>';}).join('')
+ +(hits.length>20?'<button class="text-btn" onclick="window._q=$(\'#dash-find\').value;go(\'list\')">나머지 '+(hits.length-20)+'명 목록에서 보기 ›</button>':'')
+ +(hits.length?'':'<p class="muted" style="margin:4px 4px 10px;font-size:15px">찾는 사람이 없습니다.</p><button class="hit" onclick="const n=$(\'#dash-find\').value.trim();openForm();$(\'#f-name\').value=n"><span><b>＋ 새 명식으로 등록</b></span></button>');
+}
+function dashFind(q){const e=$('#dash-people');if(e)e.innerHTML=dashPeople(q);}
+function dashEnter(e){if(e.key!=='Enter'||e.isComposing||!e.target.value.trim())return;const hits=findPeople(e.target.value);if(hits.length===1)openPerson(hits[0].id);else e.target.blur();}
 function renderDashboard(){
  const q=koreaDate(),lun=lunarFromSolar(q.y,q.mo,q.d),terms=solarTermStatus(),notes=allDashboardNotes();
- const recent=people.filter(p=>!p._temp).slice().sort((a,b)=>(b.viewedAt||0)-(a.viewedAt||0)).slice(0,6);
  const week=['일','월','화','수','목','금','토'][new Date(Date.UTC(q.y,q.mo-1,q.d)).getUTCDay()];
  return '<div class="dash"><header class="page-heading"><div><small>나의 명식과 기록</small><h1>운명공부</h1></div><button class="soft-btn" onclick="openForm()">＋ 새 명식</button></header>'
  +(window.ugCloud?ugCloud.badge():'')
- +'<section class="today-card"><div class="section-row"><b>오늘</b><span>'+week+'요일 · 한국 시간</span></div><h2>'+q.y+'. '+pad2(q.mo)+'. '+pad2(q.d)+'</h2><p>음력 '+(lun?lun.year+'. '+pad2(lun.month)+'. '+pad2(lun.day)+(lun.intercalation?' (윤)':''):'지원 범위 밖')+'</p>'
- +'<div class="term-row"><span>'+(terms.current?'현재 절기 <b>'+terms.current.name+'</b>':'')+'</span><button class="soft-btn" onclick="showTermList()">24절기 보기 ›</button></div>'
- +(terms.next?'<small>다음 절기 '+terms.next.name+' · '+terms.next.q.mo+'월 '+terms.next.q.d+'일</small>':'')+'</section>'
- +'<section><div class="section-row"><h2>최근 본 명식</h2><button class="text-btn" onclick="go(\'list\')">전체 목록 ›</button></div><div class="recent-grid">'
- +recent.map(p=>{const c=computed(p),d=c.pillars.day;return '<button class="recent-person" onclick="openPerson('+esc(JSON.stringify(p.id))+')"><b>'+esc(p.name)+'</b><small>'+c.solar.y+'.'+pad2(c.solar.mo)+'.'+pad2(c.solar.d)+'</small><span class="day-pair"><i class="e'+E.STEM_ELEM[d.stem]+'">'+E.STEMS[d.stem]+'</i><i class="e'+E.BRANCH_ELEM[d.branch]+'">'+E.BRANCHES[d.branch]+'</i></span></button>';}).join('')+(recent.length?'':'<p class="muted">명식을 등록하면 여기에 표시됩니다.</p>')+'</div></section>'
- +'<section><div class="section-row"><h2>메모</h2><span class="muted">전체 '+notes.length+'</span></div><div class="dashboard-notes">'
- +(notes.slice(0,5).map((n,i)=>'<button class="note-preview" onclick="openDashboardNote('+i+')"><span><b>'+esc(n.name)+'</b><small>'+esc(n.label)+'</small></span><p>'+esc(n.text||'')+'</p></button>').join('')||'<div class="empty-note">명식 옆에서 적은 메모와 강의 기록을 모아 보여드립니다.</div>')+'</div></section></div>';
+ +'<input id="dash-find" class="find" type="search" enterkeyhint="search" autocomplete="off" aria-label="사람 찾기" placeholder="이름, 소속, 생년으로 찾기" oninput="dashFind(this.value)" onkeydown="dashEnter(event)">'
+ +'<section id="dash-people" aria-live="polite">'+dashPeople('')+'</section>'
+ +'<section class="today-line"><div><b>'+q.y+'. '+pad2(q.mo)+'. '+pad2(q.d)+' ('+week+')</b><p>음력 '+(lun?lun.year+'. '+pad2(lun.month)+'. '+pad2(lun.day)+(lun.intercalation?' (윤)':''):'지원 범위 밖')+(terms.current?' · 현재 절기 '+terms.current.name:'')+(terms.next?'<br>다음 절기 '+terms.next.name+' · '+terms.next.q.mo+'월 '+terms.next.q.d+'일':'')+'</p></div><button class="soft-btn" onclick="showTermList()">24절기</button></section>'
+ +'<section><div class="section-row"><h2>최근 메모</h2><button class="text-btn" onclick="window._memoAll=true;go(\'memo\')">전체 '+notes.length+'개 ›</button></div><div class="dashboard-notes">'
+ +(notes.slice(0,5).map((n,i)=>notePreview(n,i)).join('')||'<div class="empty-note">명식 옆에서 적은 메모와 강의 기록을 모아 보여드립니다.</div>')+'</div></section></div>';
 }
+function notePreview(n,i){return '<button class="note-preview" onclick="openDashboardNote('+i+')"><span><b>'+esc(n.name)+'</b><small>'+esc(n.label)+'</small></span><p>'+esc(n.text||'')+'</p></button>';}
 function setCalendarMonth(value){const m=/^(\d{4})-(\d{2})$/.exec(value);if(!m||+m[1]<1891||+m[1]>2050||+m[2]<1||+m[2]>12)return;window._calendarQ={y:+m[1],mo:+m[2],d:1};render();}
 function moveCalendar(delta){const q=window._calendarQ||koreaDate(),d=new Date(Date.UTC(q.y,q.mo-1+delta,1));setCalendarMonth(d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1));}
 function calendarToday(){window._calendarQ=koreaDate();window._calendarDay=null;render();}
@@ -2095,14 +2202,40 @@ function fillFortuneSlot(level){
  render();
 }
 function resetFortuneSlots(){window._fortuneLevel=0;homeDepth[currentId]=0;render();}
+// 원국 / 올해 / 이번 달 / 오늘을 한 번에 고르고, 앞뒤로 한 칸씩 옮긴다. 계산은 기존 quickFortune과 같다.
+function setFortuneDate(level,q){
+ const p=people.find(p=>p.id===currentId);if(!p)return;const c=computed(p),age=q.y-c.solar.y+1;
+ const li=c.luck.findIndex((l,i)=>age>=l.age&&(i===c.luck.length-1||age<c.luck[i+1].age));
+ window._fortuneDate=q;window._fortuneLevel=level;selLuck[p.id]=li;homeDepth[p.id]=2;delete selYear[p.id];
+ if(li>=0){const yi=E.yearlyLuck(c.solar.y,c.luck[li].age).findIndex(x=>x.year===q.y);if(yi>=0)selYear[p.id]={luckIdx:li,yearIdx:yi};}
+ render();
+}
+function chartView(level){if(level)setFortuneDate(level,koreaDate());else resetFortuneSlots();}
+function stepFortune(d){
+ const level=window._fortuneLevel||0,q=window._fortuneDate,now=koreaDate();
+ if(!level){if((homeDepth[currentId]||0)===1){const n=(selLuck[currentId]??0)+d;if(n>=0&&n<=9)pickLuck(n);else toast('대운 범위의 끝입니다');}else stepHomeYear(d);return;}
+ let y=q.y,mo=q.mo,day=q.d;
+ if(level===1)y+=d;else if(level===2){const t=new Date(Date.UTC(y,mo-1+d,1));y=t.getUTCFullYear();mo=t.getUTCMonth()+1;day=y===now.y&&mo===now.mo?now.d:15;}
+ else{const t=new Date(Date.UTC(y,mo-1,day+d));y=t.getUTCFullYear();mo=t.getUTCMonth()+1;day=t.getUTCDate();}
+ if(y<1891||y>2049){toast('1891년부터 2049년까지 볼 수 있습니다');return;}
+ day=Math.min(day,new Date(Date.UTC(y,mo,0)).getUTCDate());
+ setFortuneDate(level,{...q,y,mo,d:day});
+}
+function fortuneBar(depth,level,q,year,luck){
+ const label=level===3?q.mo+'월 '+q.d+'일 ('+['일','월','화','수','목','금','토'][new Date(Date.UTC(q.y,q.mo-1,q.d)).getUTCDay()]+')':level===2?q.y+'년 '+q.mo+'월':depth>1?year+'년':luck?luck.age+'세 대운':'';
+ return '<div class="gseg fseg" role="group" aria-label="볼 운">'+[[0,'원국'],[1,'올해'],[2,'이번 달'],[3,'오늘']].map(([n,t])=>{const on=n?level===n:!depth;return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="chartView('+n+')">'+t+'</button>';}).join('')+'</div>'
+ +(depth?'<div class="fstep"><button type="button" aria-label="이전" onclick="stepFortune(-1)">‹</button><b aria-live="polite">'+label+'</b><button type="button" aria-label="다음" onclick="stepFortune(1)">›</button><button type="button" class="frel" aria-pressed="'+!!window._relationWithFortunes+'" onclick="toggleRelationFortunes()">운 관계</button></div>':'');
+}
 function fortuneControls(){const level=window._fortuneLevel||0;return '<div class="fortune-controls">'+[[4,'대운'],[1,'세운'],[2,'월운'],[3,'일운']].map(([n,label])=>'<button aria-pressed="'+(level===n)+'" class="'+(level===n?'active':'')+'" onclick="quickFortune('+n+')">'+label+'</button>').join('')+'</div>';}
 
-function showHiddenStem(branch,stem){
+function showHiddenStem(branch){
  const p=people.find(p=>p.id===currentId);if(!p)return;const P=computed(p).pillars,ds=P.day.stem;
- const pairs=E.relations(P,[{stem,branch,label:'지장간'}]).filter(r=>r.type.startsWith('천간')&&r.pos.includes('지장간'));
- _openInfo('<h2>'+E.BRANCHES[branch]+'의 지장간 '+E.STEMS[stem]+'</h2>',
- '<div class="hidden-detail">'+chipChar(E.STEMS[stem])+'<b>'+E.tenGod(ds,stem)+'</b><span>일간 '+E.STEMS[ds]+' 기준</span></div><h3>원국 천간과의 관계</h3>'
- +(pairs.map(r=>'<p>'+esc(r.pos.join(' · '))+' · '+r.chars.join('')+' '+r.type+'</p>').join('')||'<p>표시할 천간합·천간충이 없습니다.</p>')+'<small class="muted">지장간을 드러난 천간으로 간주한 관계 참고입니다. 실제 작용은 해석에 따라 다릅니다.</small>');
+ _openInfo('<h2>'+E.BRANCHES[branch]+'의 지장간</h2>',
+ E.HIDDEN[E.BRANCHES[branch]].map(h=>{
+  const stem=E.STEMS.indexOf(h),pairs=E.relations(P,[{stem,branch,label:'지장간'}]).filter(r=>r.type.startsWith('천간')&&r.pos.includes('지장간'));
+  return '<div class="hid-item"><div class="hidden-detail">'+chipChar(h)+'<b>'+E.tenGod(ds,stem)+'</b><span>일간 '+E.STEMS[ds]+' 기준</span></div>'
+  +(pairs.map(r=>'<p>'+esc(r.pos.join(' · '))+' · '+r.chars.join('')+' '+r.type+'</p>').join('')||'<p>원국 천간과 천간합·천간충이 없습니다.</p>')+'</div>';
+ }).join('')+'<p style="margin-top:14px"><small class="muted">지장간을 드러난 천간으로 간주한 관계 참고입니다. 실제 작용은 해석에 따라 다릅니다.</small></p>');
 }
 function relationSummary(rels){const counts={};rels.forEach(r=>{const k=r.type.includes('합')?'합':r.type.includes('충')?'충':r.type.includes('형')?'형':r.type;counts[k]=(counts[k]||0)+1;});return Object.entries(counts).map(([k,n])=>k+' '+n).join(' · ')||'표시할 관계 없음';}
 function relationRow(r,i){return '<button type="button" onclick="showChartRelation('+i+')"><b>'+esc(r.type)+'</b><span>'+r.chars.join(' · ')+'</span><small>'+r.pos.map(p=>p.length===1?p+'주':p).join(' ↔ ')+'</small></button>';}
@@ -2139,7 +2272,7 @@ function koreanAge(byear){ return new Date().getFullYear() - byear + 1; }
 function pad2(n){ return String(n).padStart(2,'0'); }
 function stemTile(idx, extra, cap, role){ return '<div class="tile '+(extra||'')+' e'+E.STEM_ELEM[idx]+'" role="button" tabindex="0" aria-label="'+esc((role||'')+' '+E.STEMS[idx]+'('+E.STEMS_KO[idx]+') 설명')+'" onclick="showGlyphInfo(\'s\','+idx+',event,\''+(role||'')+'\')">'+(cap?'<span class="cap">'+cap+'</span>':'')+E.STEMS[idx]+'<span class="glyph-reading">'+E.STEMS_KO[idx]+'</span></div>'; }
 function branchTile(idx, extra, role){ return '<div class="tile '+(extra||'')+' e'+E.BRANCH_ELEM[idx]+'" role="button" tabindex="0" aria-label="'+esc((role||'')+' '+E.BRANCHES[idx]+'('+E.BRANCHES_KO[idx]+') 설명')+'" onclick="showGlyphInfo(\'b\','+idx+',event,\''+(role||'')+'\')">'+E.BRANCHES[idx]+'<span class="glyph-reading">'+E.BRANCHES_KO[idx]+'</span></div>'; }
-function hidChips(bIdx){ return '<div class="hid">'+E.HIDDEN[E.BRANCHES[bIdx]].map(h=>'<button aria-label="지장간 '+h+' 관계" class="e'+E.STEM_ELEM[E.STEMS.indexOf(h)]+'" onclick="showHiddenStem('+bIdx+','+E.STEMS.indexOf(h)+')">'+h+'</button>').join('')+'</div>'; }
+function hidChips(bIdx){ const hs=E.HIDDEN[E.BRANCHES[bIdx]]; return '<div class="hid"><button type="button" aria-label="'+E.BRANCHES[bIdx]+'의 지장간 '+hs.join(' ')+' 설명" onclick="showHiddenStem('+bIdx+')">'+hs.map(h=>'<i>'+h+'</i>').join('')+'</button></div>'; }
 function chipChar(ch){ const si=E.STEMS.indexOf(ch), bi=E.BRANCHES.indexOf(ch); const el = si>=0?E.STEM_ELEM[si]:E.BRANCH_ELEM[bi]; return '<span class="chip e'+el+'">'+ch+'</span>'; }
 
 /* ---------- 글자·십성 풀이 팝업 ---------- */
@@ -2264,7 +2397,7 @@ function showTgInfo(tg, ev){
   const title = '<div class="info-title"><div><div class="it-name">'+tg+'</div><div class="it-sub">'+(tg==='본원'?'일간 — 나 자신':'십성(十星)')+'</div></div></div>';
   _openInfo(title, _tgRows(tg, g));
 }
-function closeInfo(){ $('#infoBg').classList.remove('show'); }
+function closeInfo(){ closePopup('info'); }
 
 function computed(p){
   // 양력 변환
@@ -2322,6 +2455,7 @@ function saveStatusHtml(){
   const failed=!store.persistent||window._storeFail;
   const label=failed?'기기 저장 확인 필요':(store.get('ug_savedAt',0)?'이 기기에 저장됨':'이 기기에 자동 저장');
   const backup=linked?(store.get('ug_fileErr',null)?'연결 파일 저장 오류':(store.get('ug_fileSavedAt',0)?'파일 저장 '+_agoTxt(store.get('ug_fileSavedAt',0)):'연결 파일 저장 대기')):(last?'파일 내보내기 '+_agoTxt(last):'별도 백업 없음');
+  if(!failed&&cloudFresh())return ugCloud.badge();
   return (window.ugCloud?ugCloud.badge():'')+'<button class="save-status'+((failed||!last&&!linked)?' needs-backup':'')+'" onclick="go(\'settings\')"><strong>'+label+'</strong><span>· '+esc(backup)+'</span><span style="margin-left:auto">백업 관리 ›</span></button>';
 }
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role="button"]')){e.preventDefault();e.target.click();}});
@@ -2334,21 +2468,52 @@ function findTwin(p){
 }
 
 /* ---------- 뒤로가기 내비게이션 (안드로이드 백버튼 = 이전 화면) ---------- */
-let _navApplying = false;
+let _navApplying = false, _navPopping = false, _navThenApply = false, _navTimer = null;
+const _navQueue = [];
+const NAV_POPUPS = {form:'modalBg', graph:'graphBg', cmp:'cmpBg', now:'nowBg', info:'infoBg', setup:'setupGate'};
+const navIsStale = st => { const el = st && st.m && document.getElementById(NAV_POPUPS[st.m]); return !!el && !el.classList.contains('show'); };
 function pushNav(st){
   if (_navApplying) return;
-  try{ history.pushState(st, ''); }catch(e){}
+  if (_navPopping){ _navQueue.push(st); return; }
+  // 창 뒤의 화면은 그대로 있으므로 창을 닫을 때 브라우저가 스크롤을 옮기지 않게 한다
+  try{ if(st.m) history.scrollRestoration='manual'; history.pushState(st, ''); }catch(e){}
+}
+// 창을 닫으면 그 창이 쌓아 둔 뒤로 가기 한 칸도 함께 없앤다
+function closePopup(m){
+  const el = document.getElementById(NAV_POPUPS[m]);
+  if (!el || !el.classList.contains('show')) return;
+  el.classList.remove('show');
+  if (_navApplying) return;
+  if (_navPopping){ const i=_navQueue.map(q=>q.m).lastIndexOf(m); if(i>=0) _navQueue.splice(i,1); return; }
+  if (history.state && history.state.m===m) navPop(false);
+}
+function navPop(thenApply){
+  _navPopping = true; _navThenApply = thenApply;
+  clearTimeout(_navTimer); _navTimer = setTimeout(navSettle, 800); // 뒤로 가기 신호가 오지 않아도 멈춰 있지 않게
+  history.back();
+}
+function navSettle(){
+  clearTimeout(_navTimer); _navPopping = false;
+  const st = history.state;
+  if (!(st && st.m)) try{ history.scrollRestoration='auto'; }catch(e){}
+  if (_navThenApply){ _navThenApply = false; applyNavState(st); }
+  _navQueue.splice(0).forEach(pushNav);
 }
 function applyNavState(st){
   _navApplying = true;
   try{
-    ['modalBg','graphBg','cmpBg','nowBg','infoBg','setupGate'].forEach(id=>{ const el=document.getElementById(id); if(el) el.classList.remove('show'); });
+    Object.entries(NAV_POPUPS).forEach(([m,id])=>{ if(st && st.m===m) return; const el=document.getElementById(id); if(el) el.classList.remove('show'); });
     if (st && st.pid && people.some(x=>x.id===st.pid)) currentId = st.pid;
     view = (st && st.v) || 'home';
     render();
   } finally { _navApplying = false; }
 }
-window.addEventListener('popstate', e=>{ applyNavState(e.state); });
+window.addEventListener('popstate', e=>{
+  if (navIsStale(e.state)){ navPop(_navPopping ? _navThenApply : true); return; }
+  if (_navPopping){ navSettle(); return; }
+  if (!(e.state && e.state.m)) try{ history.scrollRestoration='auto'; }catch(_){}
+  applyNavState(e.state);
+});
 
 /* ---------- 화면 전환 ---------- */
 function go(v){ pushNav({v, pid: currentId}); view=v; render(); }
@@ -2361,6 +2526,9 @@ function openPerson(id){
   window._fortuneLevel=0;homeDepth[id]=0;view='home'; render();
 }
 
+// 고른 버튼은 화면 읽어 주기에도 고른 것으로 알린다
+function syncPressed(){document.querySelectorAll('.seg button,.gseg button').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.seg,.gseg'))setTimeout(syncPressed,0);});
 function render(){
   ['home','memo','list','set','calendar'].forEach(k=>$('#nav-'+k)&&$('#nav-'+k).classList.remove('on'));
   $('#nav-'+(view==='settings'?'set':view==='list'?'list':view==='memo'?'memo':view==='calendar'?'calendar':view==='home'?'list':'home')).classList.add('on');
@@ -2375,9 +2543,12 @@ function render(){
   else if (view==='settings'){ m.innerHTML = renderSettings(); renderSnapList(); renderStorageBox(); renderLinkBox(); }
   else if (view==='memo') m.innerHTML = renderMemoView();
   else m.innerHTML = renderHome();
-  m.querySelectorAll('.acc-head,.scell[onclick]').forEach(el=>{el.setAttribute('role','button');el.tabIndex=0;});
+  m.querySelectorAll('.acc-head,.scell[onclick],.person-row').forEach(el=>{el.setAttribute('role','button');el.tabIndex=0;});
+  m.querySelectorAll('.person-row').forEach(el=>{const n=el.querySelector('.info b');if(n)el.setAttribute('aria-label',n.textContent+(window._cmpMode?' 고르기':' 명식 열기'));});
+  m.querySelectorAll('.scell[onclick]').forEach(el=>el.setAttribute('aria-pressed',el.classList.contains('sel')));
+  syncPressed();
   const _fab = document.querySelector('.fab');
-  if (_fab) _fab.style.display = (view==='settings' || view==='memo' || view==='dashboard' || view==='calendar' || (view==='home'&&notebookIsOpen())) ? 'none' : '';
+  if (_fab) _fab.style.display = (view!=='list') ? 'none' : '';
   if (typeof updateCmpBar === 'function') updateCmpBar();
 }
 
@@ -2414,7 +2585,8 @@ function renderNotebook(p,year){
  if(ymEnsureIds(p))savePeople();
  if(window._unifiedPid!==p.id){window._unifiedPid=p.id;window._unifiedSelected='';}
  const notes=unifiedNotes(p),note=notes.find(n=>unifiedKey(n)===window._unifiedSelected)||null;
- _nbCtx={pid:p.id,mode:note?.mode||'study',year:note?.year||year,id:note?.id||null};
+ const preset=!note&&window._nbPreset?.pid===p.id?window._nbPreset.year:0;
+ _nbCtx={pid:p.id,mode:note?.mode||(preset?'year':'study'),year:note?.year||preset||year,id:note?.id||null};
  const font=Math.max(16,Math.min(26,Number(store.get('ug_notebook_font',18))||18));
  return '<aside class="home-notebook" aria-label="명식 보며 메모" style="--note-font:'+font+'px">'
  +'<div class="nb-header"><h2>메모</h2><button aria-label="메모장 접기" onclick="toggleNotebook(false)">−</button></div>'
@@ -2422,7 +2594,7 @@ function renderNotebook(p,year){
  +notes.slice().reverse().map(n=>'<option value="'+esc(unifiedKey(n))+'" '+(note&&unifiedKey(note)===unifiedKey(n)?'selected':'')+'>'+esc((n.year?n.year+' · ':'')+(n.title||(n.text||'').split('\n')[0]||'메모').slice(0,45))+'</option>').join('')+'</select></div>'
  +'<div class="nb-meta"><strong>'+esc(p.name)+'</strong><div class="nb-font"><button onclick="notebookFont(-2)" aria-label="메모 글자 작게">A−</button><button onclick="notebookFont(2)" aria-label="메모 글자 크게">A＋</button></div></div>'
  +'<textarea id="nb-editor" class="nb-editor" aria-label="메모 내용" placeholder="강의 내용, 풀이, 있었던 일을 자유롭게 적으세요." oninput="notebookInput(this.value)" onblur="flushNotebook()">'+esc(note?.text||'')+'</textarea>'
- +'<details class="nb-context"><summary>연도 · 사건 표시 (선택)</summary><label>연도 <input class="nb-year" type="number" min="1891" max="2100" aria-label="메모 연도" placeholder="선택" value="'+(note?.year||'')+'" onchange="unifiedMeta(\'year\',this.value)"></label>'
+ +'<details class="nb-context"'+(preset?' open':'')+'><summary>연도 · 사건 표시 (선택)</summary><label>연도 <input class="nb-year" type="number" min="1891" max="2100" aria-label="메모 연도" placeholder="선택" value="'+(note?.year||preset||'')+'" onchange="unifiedMeta(\'year\',this.value)"></label>'
  +'<select aria-label="기록 상태" onchange="unifiedMeta(\'kind\',this.value)">'+[['','일반 기록'],['expected','예상한 일'],['actual','실제 있었던 일']].map(([v,l])=>'<option value="'+v+'" '+((note?.kind||'')===v?'selected':'')+'>'+l+'</option>').join('')+'</select>'
  +'<label><input type="checkbox" '+(note?.done?'checked':'')+' onchange="unifiedMeta(\'done\',this.checked)">예상한 일이 실제로 일어남</label></details>'
  +'<div class="nb-footer"><span id="nb-save-status" role="status">'+notebookStatus()+'</span><button onclick="notebookNew()">＋ 새 메모</button><button onclick="go(\'memo\')">모든 메모</button></div>'
@@ -2435,13 +2607,22 @@ function unifiedMeta(field,value){
  if(field==='year'){if(value==='')delete n.year;else n.year=+value;}else n[field]=value;
  n.updatedAt=Date.now();scheduleNotebookSave();
 }
+function memoList(q){
+ q=(q||'').trim().toLowerCase();const rows=allDashboardNotes().map((n,i)=>({n,i})).filter(({n})=>!q||[n.name,n.label,n.text].join(' ').toLowerCase().includes(q));
+ return rows.slice(0,100).map(({n,i})=>notePreview(n,i)).join('')||'<div class="empty-note">'+(q?'찾는 메모가 없습니다.':'아직 적은 메모가 없습니다.')+'</div>';
+}
 function renderMemoView(){
  const p=people.find(x=>x.id===currentId)||people[0];if(!p)return '<p>먼저 명식을 등록해 주세요.</p>';
- currentId=p.id;if(ymEnsureIds(p))savePeople();const notes=unifiedNotes(p),c=computed(p),y=window._homeYearShown||koreaDate().y;
- return '<div class="card"><div class="memo-heading">'+esc(p.name)+' · 모든 메모 <small>'+y+'년 '+(y-c.solar.y+1)+'세</small><button class="icon-btn" onclick="openNotebook();notebookNew()">＋ 메모</button></div>'
+ currentId=p.id;if(ymEnsureIds(p))savePeople();const all=!!window._memoAll,notes=unifiedNotes(p);
+ const seg='<div class="gseg memo-seg">'+[[false,'한 사람'],[true,'모든 사람']].map(([v,t])=>'<button type="button" class="'+(v===all?'on':'')+'" onclick="window._memoAll='+v+';render()">'+t+'</button>').join('')+'</div>';
+ if(all)return seg+'<input class="find" type="search" autocomplete="off" aria-label="메모 찾기" placeholder="이름이나 내용으로 찾기" oninput="$(\'#memo-list\').innerHTML=memoList(this.value)"><div class="dashboard-notes" id="memo-list">'+memoList('')+'</div>';
+ return seg+'<div class="memo-who"><select class="find" aria-label="메모를 볼 사람" onchange="currentId=this.value;render()">'+people.slice().sort((a,b)=>(b.viewedAt||0)-(a.viewedAt||0)).map(x=>'<option value="'+esc(x.id)+'" '+(x.id===p.id?'selected':'')+'>'+esc(x.name)+' ('+x.y+'년생)</option>').join('')+'</select><button onclick="openNotebook();notebookNew()">＋ 메모</button></div>'
+ +'<div class="card">'
  +(notes.slice().reverse().map(n=>'<details class="memo-review-item"><summary>'+esc((n.year?n.year+' · ':'')+(n.title||(n.text||'').split('\n')[0]||'메모').slice(0,60))+(n.kind==='expected'?' · 예상':n.kind==='actual'?' · 실제':'')+(n.done?' ✓':'')+'</summary><div class="rd-text">'+esc(n.text||'')+'</div><button class="btn-ghost" onclick="openUnified('+esc(JSON.stringify(unifiedKey(n)))+')">명식 보며 수정</button></details>').join('')||'<p>강의와 일상 기록을 한곳에 남겨보세요.</p>')+'</div>'+renderRecordings(p);
 }
-function openUnified(key){window._unifiedPid=currentId;window._unifiedSelected=key;_nbOpen=true;go('home');}
+// 월운 창의 '기록 남기기': 그 해가 적힌 새 메모를 바로 연다
+function noteForYear(year){closeInfo();window._unifiedPid=currentId;window._unifiedSelected='';window._nbPreset={pid:currentId,year};_nbOpen=true;go('home');const t=$('#nb-editor');if(t)t.focus({preventScroll:true});revealNotebook();}
+function openUnified(key){window._unifiedPid=currentId;window._unifiedSelected=key;_nbOpen=true;go('home');revealNotebook();}
 function toggleNotebook(on){_nbOpen=on==null?!notebookIsOpen():!!on;render();}
 function openNotebook(mode,year,id){
  _nbOpen=true;const p=people.find(x=>x.id===currentId);if(!p)return;
@@ -2450,7 +2631,9 @@ function openNotebook(mode,year,id){
 }
 function notebookMode(mode){if(!['year','study','general'].includes(mode))return;_nbMode=mode;render();}
 function notebookChoose(id){if(!_nbCtx)return;_nbSelections[notebookKey(_nbCtx.pid,_nbCtx.mode,_nbCtx.year)]=id||null;render();}
-function notebookNew(){window._unifiedSelected='';render();const t=$('#nb-editor');if(t)t.focus({preventScroll:true});}
+function notebookNew(){window._nbPreset=null;window._unifiedSelected='';render();const t=$('#nb-editor');if(t)t.focus({preventScroll:true});revealNotebook();}
+// 좁은 화면에서는 메모장이 명식 아래에 있으므로 그 자리까지 올려 보인다
+function revealNotebook(){if(_nbMedia&&_nbMedia.matches)return;const n=document.querySelector('.home-notebook');if(n)n.scrollIntoView({block:'start'});}
 function notebookFont(delta){
   const size=Math.max(16,Math.min(26,(Number(store.get('ug_notebook_font',18))||18)+delta));
   store.set('ug_notebook_font',size);const e=document.querySelector('.home-notebook');if(e)e.style.setProperty('--note-font',size+'px');
@@ -2640,7 +2823,7 @@ function selectedCalendarYear(p,years,yi){
   return Number.isInteger(y)?{year:y,age:y-computed(p).solar.y+1,stem:E.mod(y-4,10),branch:E.mod(y-4,12)}:(years[yi]||null);
 }
 /* ---------- 명식 이미지로 공유 (카톡·문자·텔레그램) ---------- */
-const ELC_HEX = ['#85c1a1','#e05a4e','#f0c24f','#d4d6da','#7b90ad'];
+const ELC_HEX = ['#4a9470','#e05a4e','#f0c24f','#d4d6da','#7b90ad'];
 function drawChartCanvas(p){
   const c = computed(p), P = c.pillars, ds = P.day.stem;
   // 대운/세운 선택값 (홈에서 보던 것과 동일)
@@ -3142,11 +3325,15 @@ function renderHome(){
   const colIc = Object.fromEntries(['연','월','일','시','대운','세운','월운','일운'].map(k=>[k,{t:[],b:[]}]));
   window._relationGroups=[];
   activeRelations.forEach((r,i)=>{if(!window._relationWithFortunes&&r.pos.some(p=>p.endsWith('운')))return;const icon=relIconFor(r);r.pos.forEach(pos=>{if(colIc[pos])colIc[pos][icon.row].push(i);});});
-  const bar=ids=>{
+  const bar=(ids,where)=>{
     const grouped=new Map();for(const i of ids||[]){const r=activeRelations[i];if(!grouped.has(r.type))grouped.set(r.type,[]);grouped.get(r.type).push(i);}
     let groups=[...grouped].map(([label,ids])=>({label,ids}));
     if(groups.length>3)groups=[...groups.slice(0,2),{label:'그 외 관계',ids:groups.slice(2).flatMap(g=>g.ids),more:true}];
-    return '<div class="relbar">'+groups.map(g=>{const n=window._relationGroups.push(g)-1;return '<button type="button" aria-label="'+esc(g.label+' '+g.ids.length+'개')+'" onclick="showRelationGroup('+n+')">'+(g.more?'…':relIconFor(activeRelations[g.ids[0]]).html)+(g.ids.length>1?'<sup>'+g.ids.length+'</sup>':'')+'</button>';}).join('')+'</div>';
+    if(!groups.length)return '<div class="relbar"></div>';
+    // 줄 전체가 버튼 하나이고, 누르면 그 줄의 관계를 모두 보여 준다
+    const n=window._relationGroups.push({label:where+' 관계',ids:groups.flatMap(g=>g.ids)})-1;
+    return '<div class="relbar"><button type="button" aria-label="'+esc(where+' 관계: '+[...grouped.keys()].join(', '))+'" onclick="showRelationGroup('+n+')">'
+      +groups.map(g=>'<span class="rg">'+(g.more?'…':relIconFor(activeRelations[g.ids[0]]).html)+(g.ids.length>1?'<sup>'+g.ids.length+'</sup>':'')+'</span>').join('')+'</button></div>';
   };
 
   // 원국 4주 컬럼
@@ -3156,17 +3343,17 @@ function renderHome(){
     const key = role[0];
     if (!pl){ cols.push('<div class="pcol"><div class="role">'+role+'</div>'+bar('')+'<div class="tg">&nbsp;</div><div class="tile empty">모름</div><div class="tile empty">모름</div><div class="hid"></div><div class="btg">&nbsp;</div><div class="gs"></div>'+bar('')+'</div>'); continue; }
     const tg = role==='일주' ? '본원' : E.tenGod(ds, pl.stem);
-    cols.push('<div class="pcol"><div class="role">'+role+'</div>'+bar(colIc[key].t)+'<div class="tg" onclick="showTgInfo(\''+tg+'\',event)">'+tg+'</div>'
+    cols.push('<div class="pcol"><div class="role">'+role+'</div>'+bar(colIc[key].t,role+' 천간')+'<div class="tg" onclick="showTgInfo(\''+tg+'\',event)">'+tg+'</div>'
       + stemTile(pl.stem,'','',role) + branchTile(pl.branch,'',role) + hidChips(pl.branch)
-      + '<div class="btg" onclick="showTgInfo(\''+E.tenGodOfBranch(ds,pl.branch)+'\',event)">'+E.tenGodOfBranch(ds,pl.branch)+'</div><div class="gs">'+E.growthStage(ds,pl.branch)+'</div>'+bar(colIc[key].b)+'</div>');
+      + '<div class="btg" onclick="showTgInfo(\''+E.tenGodOfBranch(ds,pl.branch)+'\',event)">'+E.tenGodOfBranch(ds,pl.branch)+'</div><div class="gs">'+E.growthStage(ds,pl.branch)+'</div>'+bar(colIc[key].b,role+' 지지')+'</div>');
   }
   // 대운/세운 컬럼
   function extraCol(role, sel, cap){
     if (!sel) return '<div class="pcol"><div class="role">'+role+'</div>'+bar('')+'<div class="tg">&nbsp;</div><div class="tile empty"></div><div class="tile empty"></div><div class="hid"></div><div class="btg">&nbsp;</div><div class="gs"></div>'+bar('')+'</div>';
     const ic = colIc[role] || {t:'',b:''};
-    return '<div class="pcol"><div class="role">'+role+'</div>'+bar(ic.t)+'<div class="tg" onclick="showTgInfo(\''+E.tenGod(ds,sel.stem)+'\',event)">'+E.tenGod(ds,sel.stem)+'</div>'
+    return '<div class="pcol"><div class="role">'+role+'</div>'+bar(ic.t,role+' 천간')+'<div class="tg" onclick="showTgInfo(\''+E.tenGod(ds,sel.stem)+'\',event)">'+E.tenGod(ds,sel.stem)+'</div>'
       + stemTile(sel.stem,'','',role) + branchTile(sel.branch,'',role) + hidChips(sel.branch)
-      + '<div class="btg" onclick="showTgInfo(\''+E.tenGodOfBranch(ds,sel.branch)+'\',event)">'+E.tenGodOfBranch(ds,sel.branch)+'</div><div class="gs">'+E.growthStage(ds,sel.branch)+'</div>'+bar(ic.b)+'<div class="agecap">'+cap+'</div></div>';
+      + '<div class="btg" onclick="showTgInfo(\''+E.tenGodOfBranch(ds,sel.branch)+'\',event)">'+E.tenGodOfBranch(ds,sel.branch)+'</div><div class="gs">'+E.growthStage(ds,sel.branch)+'</div>'+bar(ic.b,role+' 지지')+'<div class="agecap">'+cap+'</div></div>';
   }
   const natalHtml=cols[3]+cols[2]+cols[1]+cols[0];
   const fortuneCol=(level,role,pl,cap,shown)=>{
@@ -3174,7 +3361,8 @@ function renderHome(){
     if(!shown)html=html.replace('<div class="tile empty"></div>','<button type="button" class="tile empty fortune-add" aria-label="'+role+' 추가" onclick="fillFortuneSlot('+level+')">＋</button>');
     return html;
   };
-  const pillarGrid='<div class="chart-context"><span>'+relationScope+'</span><button aria-pressed="'+!!window._relationWithFortunes+'" onclick="toggleRelationFortunes()">'+(window._relationWithFortunes?'원국 + 운 관계':'원국 관계만')+'</button>'+(depth?'<button onclick="resetFortuneSlots()">원국만 보기</button>':'')+'</div><div class="chart-split compare-inline"><div class="quick-fortunes">'
+  const cols78=showDay?' cols-8':showMonth?' cols-7':'';
+  const pillarGrid=fortuneBar(depth,quickLevel,quickDate,shownYearP.year,luckSel)+'<div class="chart-split compare-inline'+cols78+'"><div class="quick-fortunes">'
     +fortuneCol(3,'일운',quickP.day,quickDate.mo+'/'+quickDate.d,showDay)
     +fortuneCol(2,'월운',quickP.month,quickDate.mo+'월',showMonth)
     +fortuneCol(1,'세운',shownYearP,shownYearP.year,showYear)
@@ -3191,8 +3379,8 @@ function renderHome(){
       return '<button type="button" aria-label="'+role+' '+item.name+' 설명" onclick="showSinsalInfo('+i+')">'+item.name+'</button>';
     }).join('')+'</div>';
   };
-  const sinsal='<details class="chart-sinsal"'+(window._chartSinOpen?' open':'')+' ontoggle="window._chartSinOpen=this.open"><summary>신살 <span>이름을 누르면 설명</span></summary><div class="sin-grid">'
-    +sinCell('일운',showDay?quickP.day:null,'sin-wide')+sinCell('월운',showMonth?quickP.month:null,'sin-wide')
+  const sinsal='<details class="chart-sinsal"'+(window._chartSinOpen?' open':'')+' ontoggle="window._chartSinOpen=this.open"><summary>신살 <span>이름을 누르면 설명</span></summary><div class="sin-grid'+cols78+'">'
+    +sinCell('일운',showDay?quickP.day:null,'sin-wide sin-3')+sinCell('월운',showMonth?quickP.month:null,'sin-wide sin-2')
     +sinCell('세운',showYear?shownYearP:null)+sinCell('대운',showLuck?luckSel:null)
     +sinCell('시주',P.hour)+sinCell('일주',P.day)+sinCell('월주',P.month)+sinCell('연주',P.year)
     +'</div></details>';
@@ -3219,7 +3407,8 @@ function renderHome(){
   // 월운 (선택된 세운 연도)
   const mYear = quickLevel ? quickDate.y : yearSel ? yearSel.year : new Date().getFullYear();
   const months = monthPillars(mYear);
-  const nowD = new Date();
+  // '이번 달'이나 '오늘'에서 옮겨 간 달을 월운 줄에도 표시한다
+  const nowD = quickLevel>=2 ? new Date(Date.UTC(quickDate.y,quickDate.mo-1,quickDate.d,3)) : new Date();
   const monthStrip = '<div class="card"><div class="strip-title">월운 <small style="color:#616e7e;font-weight:500">'+mYear+'년 · 절기 기준</small></div><div class="strip m12">'
     + months.map(mm=>'<button type="button" class="scell month-cell'+(isCurrentMonthPeriod(mYear,mm.mo,nowD)?' sel':'')+'" aria-label="'+mYear+'년 '+mm.mo+'월 상세" onclick="showMonthDetail('+mYear+','+mm.mo+')">'
       + '<div class="num">'+mm.mo+'월</div><div class="stg">'+E.tenGod(ds,mm.stem)+'</div>'
@@ -3290,6 +3479,7 @@ function renderHome(){
   const lunTxt = c.lunar ? c.lunar.year+'/'+pad2(c.lunar.month)+'/'+pad2(c.lunar.day)+(c.lunar.intercalation?' (윤)':'') : '-';
   const timeTxt = p.noTime ? '시간모름' : pad2(p.h)+':'+pad2(p.min);
 
+  const memoCount = unifiedNotes(p).filter(n=>n.text||n.title).length;
   const _bs = backupStatus();
   const bkBanner = (settings.showBackupNag && !_bs.ok && _bs.cnt) ? '<div class="bk-warn" onclick="openBackupGuide()">'
       + '<b>⚠️ 백업이 설정되지 않았습니다</b><span>'+_bs.cnt+'명의 데이터가 이 기기에만 있습니다 · '+esc(_bs.msg)+'</span>'
@@ -3315,8 +3505,6 @@ function renderHome(){
    +   (p._temp?'<div class="hdr-btns keep"><button class="hb-save" onclick="keepTemp(\''+p.id+'\')">저장하기</button></div>':'')
    +   '<div class="hdr-btns hdr-menu'+(window._hdrOpen?' open':'')+'">'
    +     '<button class="hb-main" onclick="showNow(\''+p.id+'\')">현재</button>'
-   +     '<button class="hb-main" onclick="previewChartImage(\''+p.id+'\')">공유</button>'
-   +     '<button class="hb-main" onclick="startCompareFrom(\''+p.id+'\')">비교</button>'
    +     '<button class="hb-main" onclick="showReportOptions()">PDF</button>'
    +     '<button class="hb-sub" onclick="openForm(\''+p.id+'\')">수정</button>'
    +     '<button class="hb-sub" onclick="delPerson(\''+p.id+'\')">삭제</button>'
@@ -3325,12 +3513,13 @@ function renderHome(){
    +   '</div></div>'
    + '<div class="card card-pillars"><div class="chart-toolbar"><b>명식</b>'+(depth?'<button class="collapse-luck" onclick="window._fortuneLevel=0;homeDepth[currentId]=0;render()">운 접기 −</button>':'')+'</div>'
    + pillarGrid+'<div id="chart-relation-focus" hidden></div>'+sinsal+'</div>'
-   + (notebookIsOpen()?'':'<button class="notebook-launch" onclick="toggleNotebook(true)"><strong>명식 보며 메모</strong><span>'+mYear+'년 · 메모</span><i>＋</i></button>')
-   + '</section><section class="home-extras">'
+   + '<div class="quick-row">'+(notebookIsOpen()?'':'<button class="qmemo" onclick="toggleNotebook(true)">메모'+(memoCount?' <small>'+memoCount+'개</small>':' 쓰기')+'</button>')+'<button onclick="startCompareFrom(\''+p.id+'\')">비교</button><button onclick="previewChartImage(\''+p.id+'\')">공유</button></div>'
+   + '</section><section class="home-secondary">'+luckStrip+(depth>0?yearStrip:'')+(depth>1?monthStrip:'')+bkBanner+'</section>'
+   + '<section class="home-extras">'
    + '<div class="acc" id="acc-rel"><div class="acc-head" onclick="tgAcc(this)"><b>합충파형해</b><div class="preview">'+relationScope+' · '+relationSummary(activeRelations)+'</div><span class="chev">▾</span></div><div class="acc-body">'+cleanRelations(activeRelations)+'</div></div>'
-   + '</section><section class="home-secondary">'+luckStrip+(depth>0?yearStrip:'')+(depth>1?monthStrip:'')+saveStatusHtml()+bkBanner
    + famAcc
    + readingAcc
+   + saveStatusHtml()
    + '</section></div>'+renderNotebook(p,mYear)+'</div>';
 }
 
@@ -3380,7 +3569,7 @@ function relIcon(shape, color){
   return '';
 }
 /* ---------- '현재' 보기 (조회 시점의 시·일·월·세운·대운) ---------- */
-const G_ELC = {'목':'#85c1a1','화':'#e05a4e','토':'#f0c24f','금':'#b9bcc2','수':'#7b90ad'};
+const G_ELC = {'목':'#4a9470','화':'#e05a4e','토':'#f0c24f','금':'#b9bcc2','수':'#7b90ad'};
 const G_YUK = {'子丑':'토','丑子':'토','寅亥':'목','亥寅':'목','卯戌':'화','戌卯':'화','辰酉':'금','酉辰':'금','巳申':'수','申巳':'수','午未':'화','未午':'화'};
 function relIconFor(r){
   if (r.type==='천간합') return {row:'t', html: relIcon('circle', G_ELC[r.extra[0]]||'#888')};
@@ -3401,7 +3590,7 @@ function showNow(pid){
   window._nowDT = {y:d.getFullYear(), mo:d.getMonth()+1, d:d.getDate(), h:d.getHours(), min:d.getMinutes()};
   renderNow();
 }
-function closeNow(){ $('#nowBg').classList.remove('show'); }
+function closeNow(){ closePopup('now'); }
 function nowApply(){
   const dv = ($('#now-date')||{value:''}).value; // YYYY-MM-DD (달력)
   if (!dv){ toast('날짜를 선택해 주세요'); return; }
@@ -3515,7 +3704,7 @@ function showMonthDetail(year,month){
     +'<h3 style="font-size:16px;margin:18px 0 6px">원국과 월운의 관계</h3>'
     +(rels.length?rels.map(r=>'<div class="month-rel"><b>'+r.type+' '+r.chars.join('·')+'</b> <span>'+r.pos.join(' ↔ ')+'</span><br>'+(REL_DESC[r.type]||'')+'</div>').join(''):'<p class="section-hint">앱의 합충형파해 규칙에 해당하는 관계가 없습니다.</p>')
     +'<p class="section-hint" style="margin-top:12px">관계 목록은 계산된 조합이며 특정 사건의 발생을 뜻하지 않습니다.</p>'
-    +'<button class="btn-primary" onclick="closeInfo();go(\'memo\');startAddYear('+year+')">'+year+'년 기록 남기기</button>');
+    +'<button class="btn-primary" onclick="noteForYear('+year+')">'+year+'년 기록 남기기</button>');
 }
 /* 인쇄 문서는 화면과 동일한 계산 결과로 만들고 브라우저의 PDF 저장을 사용한다. */
 function showReportOptions(){
@@ -4080,7 +4269,7 @@ function showGraph(id){
   $('#graphBg').classList.add('show');
   setGraphType('family'); setGraphMode('center');
 }
-function closeGraph(){ $('#graphBg').classList.remove('show'); }
+function closeGraph(){ closePopup('graph'); }
 function setGraphMode(m){ graphMode=m; document.querySelectorAll('#graphSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===m)); drawGraph(); }
 function setGraphType(t){
   graphType=t;
@@ -4118,45 +4307,79 @@ function gOpen(id){
   }
   closeGraph(); openPerson(id);
 }
-function nodeSvg(p, x, y, isCenter){
-  const c = computed(p); const d = c.pillars.day;
-  const colors = ['#85c1a1','#e05a4e','#f0c24f','#b9bcc2','#7b90ad'];
-  const col = colors[E.STEM_ELEM[d.stem]];
-  const r = isCenter?30:24;
-  return '<g class="gnode" onclick="gOpen(\''+p.id+'\')">'
-    + '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+col+'"'+(isCenter?' stroke="#1e3a5f" stroke-width="3"':'')+'/>'
-    + '<text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" fill="#fff" font-size="'+(isCenter?'20':'16')+'" font-weight="700">'+E.STEMS[d.stem]+'</text>'
-    + '<text x="'+x+'" y="'+(y+r+16)+'" text-anchor="middle" fill="#222" font-size="12.5" font-weight="700">'+esc(p.name)+'</text>'
-    + '<text x="'+x+'" y="'+(y+r+30)+'" text-anchor="middle" fill="#9aa0a8" font-size="10.5">'+(p.gender==='M'?'남':'여')+' '+koreanAge(c.solar.y)+'세 · '+String(p.y).slice(2)+'년생</text></g>';
+/* 관계도 배치: 글자가 화면에서 이름 13px, 나머지 12px 아래로 내려가지 않게 크기를 정하고, 서로 겹치지 않는 자리를 찾는다. */
+const gTextW = (s,fs) => [...String(s)].reduce((w,ch)=>w+(ch.charCodeAt(0)>0x2e80?1:.58),0)*fs;
+function gFit(s,fs,max){ s=String(s); if(gTextW(s,fs)<=max) return s; const a=[...s]; while(a.length>1 && gTextW(a.join('')+'…',fs)>max) a.pop(); return a.join('')+'…'; }
+function gScale(){
+  const px = $('#graphSvgWrap').clientWidth || 296, W = px<440 ? 360 : 480, k = W/px;
+  return {W, name:Math.max(14,13.5*k), sub:Math.max(12.5,12*k)};
 }
-function radial(cp, rels, cx, cy, R){
-  let s = '';
-  const n = rels.length;
-  rels.forEach((x,i)=>{
-    const ang = -Math.PI/2 + i*2*Math.PI/Math.max(n,1);
-    const nx = cx + R*Math.cos(ang), ny = cy + R*Math.sin(ang);
-    const mx = (cx+nx)/2, my = (cy+ny)/2;
-    s += '<line x1="'+cx+'" y1="'+cy+'" x2="'+nx+'" y2="'+ny+'" stroke="#d7dbe1" stroke-width="1.5"/>'
-      + '<rect x="'+(mx-24)+'" y="'+(my-11)+'" width="48" height="20" rx="9" fill="#eef3f9"/>'
-      + '<text x="'+mx+'" y="'+(my+4)+'" text-anchor="middle" fill="#1e3a5f" font-size="11" font-weight="700">'+esc(x.r.label)+'</text>';
-    x._x = nx; x._y = ny;
-  });
-  rels.forEach(x=>{ s += nodeSvg(x.o, x._x, x._y, false); });
-  s += nodeSvg(cp, cx, cy, true);
-  return s;
+function gNode(p, x, y, isCenter, G){
+  const c = computed(p), stem = c.pillars.day.stem, el = E.STEM_ELEM[stem], r = isCenter?31:26;
+  const name = gFit(p.name, G.name, 118);
+  const sub = (p.gender==='M'?'남':'여')+' '+koreanAge(c.solar.y)+'세 · '+String(p.y).slice(2)+'년생';
+  const y1 = y+r+G.name+2, y2 = y1+G.sub+4, w = Math.max(gTextW(name,G.name), gTextW(sub,G.sub));
+  return {
+    boxes:[[x-r,y-r,x+r,y+r],[x-gTextW(name,G.name)/2,y1-G.name,x+gTextW(name,G.name)/2,y1+3],[x-gTextW(sub,G.sub)/2,y2-G.sub,x+gTextW(sub,G.sub)/2,y2+3]], w,
+    svg:'<g class="gnode" onclick="gOpen(\''+p.id+'\')"><title>'+esc(p.name)+'</title>'
+      + '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="gc" fill="'+ELC_HEX[el]+'"'+(isCenter?' stroke="#1e3a5f" stroke-width="3"':'')+'/>'
+      + '<text class="gl" x="'+x+'" y="'+(y+(isCenter?8:7))+'" text-anchor="middle" fill="'+(el===2||el===3?'#413720':'#fff')+'" font-size="'+(isCenter?23:20)+'" font-weight="700">'+E.STEMS[stem]+'</text>'
+      + '<text x="'+x+'" y="'+y1+'" text-anchor="middle" fill="#1d2530" font-size="'+G.name+'" font-weight="700">'+esc(name)+'</text>'
+      + '<text x="'+x+'" y="'+y2+'" text-anchor="middle" fill="#46515e" font-size="'+G.sub+'">'+sub+'</text></g>'
+  };
+}
+const gOverlap = (a,b,pad=3) => Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0])+pad)*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])+pad);
+function gLayout(cp, rels, G){
+  const n = rels.length, W = G.W, center = gNode(cp,0,0,true,G);
+  const outerW = Math.max(0,...rels.map(x=>gNode(x.o,0,0,false,G).w)), Rx = Math.min(130, W/2-Math.max(27,outerW/2)-2);
+  // 둥글게 놓아 보고, 어디서든 글자가 겹치면 위에서 아래로 두 줄씩 놓는다
+  let best = null;
+  const attempt = (pos, tree) => {
+    const nodes = rels.map((x,i)=>gNode(x.o,pos[i][0],pos[i][1],false,G)), taken = [...center.boxes, ...nodes.flatMap(q=>q.boxes)];
+    let cost = 0;
+    nodes.forEach((a,i)=>[center,...nodes.slice(i+1)].forEach(b=>a.boxes.forEach(p=>b.boxes.forEach(q=>{ cost += gOverlap(p,q); }))));
+    const labels = rels.map((x,i)=>{
+      const text = gFit(x.r.label, G.sub, 62), w = gTextW(text,G.sub)/2+6, h = G.sub/2+5; let pick = null;
+      for (let t=.3; t<=.8; t+=.02){
+        const lx = tree&&pos[i][0] ? Math.sign(pos[i][0])*((Math.abs(pos[i][0])-26)*.5) : pos[i][0]*t;
+        const ly = tree ? (pos[i][0]?pos[i][1]:pos[i][1]-26-h-6) : pos[i][1]*t;
+        const box=[lx-w,ly-h,lx+w,ly+h], o=taken.reduce((v,q)=>v+gOverlap(box,q,1),0)*100+Math.abs(t-.52);
+        if (!pick || o<pick.o) pick = {o,box,lx,ly,w,h,text};
+      }
+      taken.push(pick.box); cost += Math.floor(pick.o/100); return pick;
+    });
+    const top = Math.min(...taken.map(b=>b[1]))-8, bottom = Math.max(...taken.map(b=>b[3]))+8;
+    const lines = tree
+      ? '<path d="M0 0V'+(pos.length?pos[pos.length-1][1]:0)+pos.filter(q=>q[0]).map(q=>'M0 '+q[1]+'H'+q[0]).join('')+'" fill="none" stroke="#c3cbd4" stroke-width="1.5"/>'
+      : pos.map(q=>'<line x1="0" y1="0" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#c3cbd4" stroke-width="1.5"/>').join('');
+    if (!best || cost<best.cost) best = {cost, lines, nodes, labels, top, H:bottom-top, boxes:taken, tree};
+    return !cost;
+  };
+  const round = () => { for (let step=0; step<16; step++) for (const turn of [0, Math.PI/n])
+    if (attempt(rels.map((x,i)=>{ const a=-Math.PI/2+turn+i*2*Math.PI/n; return [Rx*Math.cos(a), (116+step*8)*Math.sin(a)]; }), false)) return true; };
+  if (!n) attempt([], false);
+  else if (n>6 || !round()){
+    const gap = 52+G.name+G.sub+24, first = 31+G.name+G.sub+(n===1?66:44);
+    attempt(rels.map((x,i)=>{ const y=first+Math.floor(i/2)*gap; return i===n-1&&n%2 ? [0,y+(n>1?12:0)] : [i%2?Rx:-Rx,y]; }), true);
+  }
+  best.svg = '<g transform="translate('+W/2+','+(-best.top)+')">'
+    + best.lines
+    + best.nodes.map(q=>q.svg).join('') + center.svg
+    + best.labels.map(l=>'<rect x="'+(l.lx-l.w)+'" y="'+(l.ly-l.h)+'" width="'+2*l.w+'" height="'+2*l.h+'" rx="'+l.h+'" fill="#e8eff7"/>'
+      + '<text x="'+l.lx+'" y="'+(l.ly+G.sub*.36)+'" text-anchor="middle" fill="#1e3a5f" font-size="'+G.sub+'" font-weight="700">'+esc(l.text)+'</text>').join('')
+    + '</g>';
+  return best;
 }
 function drawGraph(){
   const wrap = $('#graphSvgWrap');
-  const W = 480;
+  const G = gScale(), W = G.W;
   const typeName = {family:'가족',biz:'사업',love:'연애'}[graphType];
   if (graphMode==='center'){
     const p = people.find(x=>x.id===graphCenter); if(!p){ wrap.innerHTML=''; return; }
     const rels = (p.relations||[]).filter(relFilter).map(r=>({r, o:people.find(x=>x.id===r.pid)})).filter(x=>x.o);
-    const H = 360;
-    wrap.innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%">'
-      + (rels.length ? radial(p, rels, W/2, H/2, 125) : nodeSvg(p, W/2, H/2, true)
-        + '<text x="'+(W/2)+'" y="'+(H/2+80)+'" text-anchor="middle" fill="#9aa0a8" font-size="13">이 시점에 표시할 '+typeName+' 관계가 없습니다</text>')
-      + '</svg>';
+    const L = gLayout(p, rels, G);
+    wrap.innerHTML = '<svg viewBox="0 0 '+W+' '+L.H+'" style="width:100%">'+L.svg+'</svg>'
+      + (rels.length ? '' : '<div style="color:#5f6a76;text-align:center;padding:6px 0 14px;font-size:15px">이 시점에 표시할 '+typeName+' 관계가 없습니다</div>');
   } else {
     // 전체: 연결 요소별 클러스터 (유형·시점 필터 적용)
     const deg = p => (p.relations||[]).filter(relFilter).length;
@@ -4171,14 +4394,14 @@ function drawGraph(){
       }
       if (comp.length) comps.push(comp);
     }
-    if (!comps.length){ wrap.innerHTML='<div style="color:#9aa0a8;text-align:center;padding:50px 0;font-size:14px">이 시점에 표시할 '+typeName+' 관계가 없습니다.</div>'; return; }
+    if (!comps.length){ wrap.innerHTML='<div style="color:#5f6a76;text-align:center;padding:50px 0;font-size:15px">이 시점에 표시할 '+typeName+' 관계가 없습니다.</div>'; return; }
     let svg = '', yOff = 0;
     for (const comp of comps){
       const hub = comp.slice().sort((a,b)=>deg(b)-deg(a))[0];
       const rels = (hub.relations||[]).filter(relFilter).map(r=>({r, o:people.find(x=>x.id===r.pid)})).filter(x=>x.o);
-      const H = rels.length ? 340 : 140;
-      svg += '<g transform="translate(0,'+yOff+')">' + radial(hub, rels, W/2, H/2, 118) + '</g>';
-      yOff += H;
+      const L = gLayout(hub, rels, G);
+      svg += '<g transform="translate(0,'+yOff+')">' + L.svg + '</g>';
+      yOff += L.H + 14;
     }
     wrap.innerHTML = '<svg viewBox="0 0 '+W+' '+yOff+'" style="width:100%">'+svg+'</svg>';
   }
@@ -4323,7 +4546,7 @@ function renderCompare(){
     + cmpMemoBox();
   $('#cmpBg').classList.add('show');
 }
-function closeCompare(){ $('#cmpBg').classList.remove('show'); }
+function closeCompare(){ closePopup('cmp'); }
 function pickLuck(i){ window._fortuneLevel=0; selLuck[currentId]=i; delete selYear[currentId]; homeDepth[currentId]=1; render(); }
 function pickYear(i){ window._fortuneLevel=0; const li=selLuck[currentId]; selYear[currentId]={luckIdx:li,yearIdx:i}; homeDepth[currentId]=2; render(); }
 function saveMemo(id,v){ const p=people.find(x=>x.id===id); if(p){p.memo=v; savePeople(); toast('메모 저장됨');} }
@@ -4357,7 +4580,7 @@ function renderList(){
       + '<div class="info"><b>'+esc(p.name)+'</b>'+(p.tag?' <span style="font-size:12px;color:#5b79a6;font-weight:700">'+esc(p.tag)+'</span>':'')+' <span style="font-size:12px;color:#8a8f98">'+(p.gender==='M'?'남':'여')+' · '+koreanAge(c.solar.y)+'세</span>'
       + '<div>양력 '+c.solar.y+'.'+pad2(c.solar.mo)+'.'+pad2(c.solar.d)+(p.noTime?'':' '+pad2(p.h)+':'+pad2(p.min))+'</div></div>'
       + '<div class="ganji">'+ganji+'일주</div>'
-      + (cm?'':'<button class="ym-del" style="font-size:18px;padding:6px 8px" title="삭제" onclick="event.stopPropagation();delPerson(\''+p.id+'\')">✕</button>')+'</div>';
+      + (cm?'':'<button class="ym-del" style="font-size:18px;padding:6px 8px" aria-label="'+esc(p.name)+' 삭제" title="삭제" onclick="event.stopPropagation();delPerson(\''+p.id+'\')">✕</button>')+'</div>';
   }).join('');
   return '<input class="search" placeholder="이름·소속·직책·생년 검색 (예: 하이트, 전무, 1985)" value="'+esc(window._q||'')+'" oninput="window._q=this.value;renderListOnly()">'
     + sortBar
@@ -4455,9 +4678,9 @@ function renderCompareN(){
 function renderSettings(){
   return '<div id="cloudSettings">'+(window.ugCloud?ugCloud.settingsHtml():'')+'</div><div class="card"><div style="font-size:18px;font-weight:800;margin-bottom:6px">설정</div>'
    + '<div class="set-row"><div>시간 보정 (−30분)<div class="desc">서울 경도 기준의 고정 보정입니다. 출생 지역별 경도·균시차를 개별 계산하지 않습니다. 서머타임과 1954~1961년 옛 표준시는 자동으로 반영합니다. 적용 전후 시간은 명식 상단에서 확인하세요.</div></div>'
-   +   '<label class="switch"><input type="checkbox" '+(settings.correction?'checked':'')+' onchange="setOpt(\'correction\',this.checked)"><span class="slider"></span></label></div>'
+   +   '<label class="switch"><input type="checkbox" role="switch" aria-label="시간 보정" '+(settings.correction?'checked':'')+' onchange="setOpt(\'correction\',this.checked)"><span class="slider"></span></label></div>'
    + '<div class="set-row"><div>야자시 적용<div class="desc">끄면 23시부터 다음날 일주로 계산 (정자시법 · 강헌 방식) — 켜면 당일 유지(야자시법)</div></div>'
-   +   '<label class="switch"><input type="checkbox" '+(settings.lateNight?'checked':'')+' onchange="setOpt(\'lateNight\',this.checked)"><span class="slider"></span></label></div>'
+   +   '<label class="switch"><input type="checkbox" role="switch" aria-label="야자시 적용" '+(settings.lateNight?'checked':'')+' onchange="setOpt(\'lateNight\',this.checked)"><span class="slider"></span></label></div>'
    + '</div>'
    + '<div class="card"><div style="font-size:18px;font-weight:800;margin-bottom:10px">ChatGPT 풀이</div><p class="section-hint">명식 화면 아래의 <b>GPT 풀이 → ChatGPT에서 풀이</b>를 누르세요. 별도 서버 설정 없이 명식을 복사해 ChatGPT에서 풀이를 받을 수 있습니다.</p>'
    + '<details><summary>앱 내 자동 풀이 · 음성 글 변환 연결</summary>'
@@ -4473,25 +4696,23 @@ function renderSettings(){
        : '<div class="desc" style="font-size:13px;color:#9aa0a8;margin-bottom:6px">비밀번호를 설정하면 앱을 열 때 물어보고, 저장 데이터도 암호화됩니다.<br>⚠️ 비밀번호를 잊으면 데이터를 복구할 수 없습니다.</div>'
          + '<div class="pw-row"><input type="password" id="pw-new" placeholder="새 비밀번호 (4자 이상)"><input type="password" id="pw-new2" placeholder="다시 입력"><button onclick="setLock()">설정</button></div>')
    + '</div>'
-   + '<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div style="font-size:18px;font-weight:800">자동 저장 · 다른 기기 공유</div>'
-   + '<button class="icon-btn" style="margin-left:auto;white-space:nowrap" onclick="showSetupGate()">❓ 만드는 법</button></div>'
-   + '<div id="linkBox"><div style="font-size:13px;color:#9aa0a8">확인 중…</div></div>'
-   + '</div>'
-   + '<div class="card"><div style="font-size:18px;font-weight:800;margin-bottom:10px">백업</div>'
-   + (store.persistent ? '<div class="desc" style="font-size:13px;color:#616e7e;margin-bottom:10px">이 기기 브라우저에 자동 저장됩니다. 정기적으로 내보내기 백업을 권장합니다.<br><b style="color:'+(store.get('ug_lastFileBackup',0)?'#3a3f46':'#c0392b')+'">마지막 파일 내보내기: '+_agoTxt(store.get('ug_lastFileBackup',0))+'</b></div>'
+   + '<div class="card bk-card"><div style="font-size:18px;font-weight:800;margin-bottom:10px">파일로 보관하기</div>'
+   + (store.persistent ? '<div class="desc" style="font-size:13px;color:#616e7e;margin-bottom:10px">'+(cloudFresh()?'원드라이브에 저절로 저장되고 있어 꼭 하지 않으셔도 됩니다. 사본을 따로 두고 싶을 때 쓰세요.':'원드라이브에 연결하지 않으셨다면 가끔 파일로 내보내 두세요.')+'<br><b style="color:'+(store.get('ug_lastFileBackup',0)||cloudFresh()?'#3a3f46':'#c0392b')+'">마지막 파일 내보내기: '+_agoTxt(store.get('ug_lastFileBackup',0))+'</b></div>'
       : '<div class="desc" style="font-size:13px;color:#d4574a;margin-bottom:10px">⚠️ 이 환경에서는 브라우저 자동 저장이 지원되지 않습니다. 종료 전 꼭 <b>내보내기</b>로 백업하세요.</div>')
-   + '<button class="btn-primary" onclick="exportData()">데이터 내보내기 (JSON)</button>'
-   + (navigator.canShare ? '<button class="btn-primary" style="background:#2b6a4f" onclick="shareExport()">공유로 내보내기 (원드라이브 등)</button>' : '')
+   + '<button class="btn-ghost" onclick="exportData()">데이터 내보내기 (JSON)</button>'
+   + (navigator.canShare ? '<button class="btn-ghost" onclick="shareExport()">공유로 내보내기</button>' : '')
    + '<button class="btn-ghost" onclick="$(\'#importFile\').click()">데이터 가져오기</button>'
    + '<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">'
-   + '<div class="set-row" style="margin-top:14px"><div>백업 알림 받기<div class="desc">기본은 꺼짐. 켜면 백업이 오래됐을 때 홈에 알려줍니다 (자동 복구 지점은 켜든 끄든 계속 만들어집니다)</div></div>'
-   +   '<label class="switch"><input type="checkbox" '+(settings.showBackupNag?'checked':'')+' onchange="setNoNag(!this.checked)"><span class="slider"></span></label></div>'
+   + (store.get('ug_od_linked',false)?'':'<details'+(fileHandle||window._pendingHandle?' open':'')+'><summary>파일 하나에 이어서 저장</summary><div id="linkBox"><div style="font-size:13px;color:#616e7e">확인 중…</div></div><button class="btn-ghost" onclick="showSetupGate()">만드는 법</button></details>')
+   + '<details'+(window._storeFail?' open':'')+'><summary>복구 지점과 저장소 상태</summary>'
+   + '<div class="set-row" style="margin-top:6px"><div>백업 알림 받기<div class="desc">기본은 꺼짐. 켜면 백업이 오래됐을 때 홈에 알려줍니다 (자동 복구 지점은 켜든 끄든 계속 만들어집니다)</div></div>'
+   +   '<label class="switch"><input type="checkbox" role="switch" aria-label="백업 안내" '+(settings.showBackupNag?'checked':'')+' onchange="setNoNag(!this.checked)"><span class="slider"></span></label></div>'
    + '<div class="memo-label" style="margin-top:16px">저장소 상태</div>'
    + '<div id="storageBox"><div style="font-size:13px;color:#9aa0a8">확인 중…</div></div>'
    + '<div class="memo-label" style="margin-top:16px">자동 복구 지점 <span style="font-weight:400;color:#616e7e;font-size:12px">이 기기에 자동 보관 (최근 12개)</span></div><p class="section-hint">기기 안의 복구 지점은 브라우저 데이터와 함께 삭제될 수 있습니다. 별도 파일로도 백업하세요. 내보내기 후 다운로드된 파일을 확인해 주세요.</p>'
    + '<div id="snapList"><div style="font-size:13px;color:#9aa0a8">불러오는 중…</div></div>'
-   + '</div>'
-   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.68<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
+   + '</details></div>'
+   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.69<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
 }
 function setOpt(k,v){ settings[k]=v; store.set('ug_settings',settings); toast('설정이 적용되었습니다'); render(); }
 async function exportData(){
@@ -4560,8 +4781,6 @@ document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{
 function openForm(id){
   editingId = id||null;
   $('#formTitle').textContent = id ? '정보 수정' : '새 사람 등록';
-  $('#pasteRow').style.display = id ? 'none' : 'block';
-  $('#f-paste').value = '';
   pushNav({v:view, pid:currentId, m:'form'});
   if (id){ const p=people.find(x=>x.id===id);
     $('#f-name').value=p.name; $('#f-tag').value=p.tag||''; segSet('f-gender',p.gender); segSet('f-cal',p.cal);
@@ -4572,66 +4791,10 @@ function openForm(id){
     $('#f-name').value=''; $('#f-tag').value=''; segSet('f-gender','M'); segSet('f-cal','S');
     $('#f-date').value=''; $('#f-time').value=''; $('#f-twin').checked=false; $('#f-memo').value='';
   }
-  $('#modalBg').classList.add('show');
+  $('#modalBg').classList.add('show'); syncPressed();
 }
-function closeForm(){ $('#modalBg').classList.remove('show'); }
-/* ---------- 문자 자동 인식 ---------- */
-function parseFreeText(raw){
-  const out = {};
-  let s = ' '+String(raw||'').replace(/\s+/g,' ').trim()+' ';
-  // 음력/윤달
-  if (/음력/.test(s)){ out.cal = /윤달|윤월|\(윤\)/.test(s) ? 'LL' : 'L'; s = s.replace(/음력|윤달|윤월/g,' '); }
-  if (/양력/.test(s)){ out.cal = 'S'; s = s.replace(/양력/g,' '); }
-  // 성별 (단독 단어만 — 이름 속 글자 오인 방지)
-  if (/(여자|여성|\(여\))/.test(s) || /\s여\s/.test(s)){ out.gender='F'; s=s.replace(/여자|여성|\(여\)/g,' ').replace(/\s여\s/,' '); }
-  else if (/(남자|남성|\(남\))/.test(s) || /\s남\s/.test(s)){ out.gender='M'; s=s.replace(/남자|남성|\(남\)/g,' ').replace(/\s남\s/,' '); }
-  // 날짜: 1983.5.12 / 83-05-12 / 1983/05/12
-  let y=null, mo=null, d=null;
-  let m = s.match(/(\d{2,4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/);
-  if (m){ y=+m[1]; mo=+m[2]; d=+m[3]; s=s.replace(m[0],' '); }
-  else {
-    m = s.match(/((?:19|20)?\d{2})\s*년/);
-    if (m){ y=+m[1]; s=s.replace(m[0],' '); }
-    m = s.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일?/);
-    if (m){ mo=+m[1]; d=+m[2]; s=s.replace(m[0],' '); }
-  }
-  if (y!=null && y<100) y = y>=30 ? 1900+y : 2000+y;
-  if (y && mo && d){ out.y=y; out.mo=mo; out.d=d; }
-  // 시간: 새벽2시50분 / 오후 3시 / 밤11시반 / 14:30 / 낮12시
-  let h=null, min=0;
-  m = s.match(/(새벽|아침|오전|낮|점심|오후|저녁|밤)?\s*(\d{1,2})\s*시\s*(반|\d{1,2}\s*분?)?/);
-  if (m){
-    h = +m[2];
-    if (m[3]) min = m[3].includes('반') ? 30 : parseInt(m[3]) || 0;
-    const ap = m[1]||'';
-    if (/오후|저녁/.test(ap) && h<12) h+=12;
-    if (/밤/.test(ap)){ if (h===12) h=0; else if (h<12 && h>=6) h+=12; } // 밤11시=23, 밤12시=0, 밤2시=02(새벽 취급)
-    if (/새벽/.test(ap) && h===12) h=0;
-    if (/낮|점심/.test(ap) && h<11) h+=12;
-    s = s.replace(m[0],' ');
-  } else {
-    m = s.match(/(\d{1,2})\s*:\s*(\d{2})/);
-    if (m){ h=+m[1]; min=+m[2]; s=s.replace(m[0],' '); }
-  }
-  if (h!=null && h<24 && min<60){ out.h=h; out.min=min; }
-  // 이름: 남은 한글 2~4자 (안내어 제외)
-  const stop = ['시간','모름','출생','생일','생년','월일','부탁','합니다','해주세요','사주','올해','내년'];
-  const tokens = (s.match(/[가-힣]{2,4}/g)||[]).filter(t=>!stop.includes(t));
-  if (tokens.length) out.name = tokens[0];
-  return out;
-}
-function parsePaste(){
-  const t = ($('#f-paste')||{value:''}).value;
-  if (!t.trim()){ toast('먼저 문자를 붙여넣어 주세요'); return; }
-  const r = parseFreeText(t);
-  if (!r.y){ toast('날짜를 인식하지 못했습니다 — 직접 입력해 주세요'); return; }
-  if (r.name) $('#f-name').value = r.name;
-  $('#f-date').value = ''+r.y+pad2(r.mo)+pad2(r.d);
-  $('#f-time').value = (r.h!=null) ? pad2(r.h)+pad2(r.min) : '';
-  if (r.gender) segSet('f-gender', r.gender);
-  segSet('f-cal', r.cal||'S');
-  toast('인식됨: '+(r.name||'이름?')+' · '+r.y+'-'+pad2(r.mo)+'-'+pad2(r.d)+(r.h!=null?' '+pad2(r.h)+':'+pad2(r.min):' 시간모름')+(r.cal==='L'?' 음력':r.cal==='LL'?' 음력윤달':'')+' — 확인 후 저장하세요');
-}
+function closeForm(){ closePopup('form'); }
+/* ---------- 입력값 읽기 ---------- */
 function parseDateStr(s, cal){
   const d = (s||'').replace(/\D/g,'');
   if (d.length!==8) return null;
@@ -4689,16 +4852,54 @@ function saveForm(temp){
   else people.unshift(rec);
   savePeople(); closeForm(); openPerson(rec.id); toast('저장되었습니다');
 }
-let _delPending = null;
+/* 삭제: 이름을 보여 주고 묻는다. 지운 뒤 10초 동안 되돌릴 수 있고, 녹음 원본은 그 시간이 지나야 지운다. */
+let _askedAt = 0, _undo = null;
+const justAsked = () => Date.now()-_askedAt < 450; // 빠르게 두 번 누른 손가락이 확인 창까지 누르는 것을 막는다
 function delPerson(id){
-  if (_delPending !== id){ _delPending = id; toast('한 번 더 누르면 삭제됩니다'); setTimeout(()=>{ if(_delPending===id) _delPending=null; }, 3000); return; }
-  _delPending = null;
-  const delP = people.find(x=>x.id===id);
-  if (delP && delP.recs) delP.recs.forEach(r=>{ try{ idbDel('rec:'+id+':'+r.ts); }catch(e){} });
+  const p = people.find(x=>x.id===id); if(!p) return;
+  const memos = unifiedNotes(p).filter(n=>n.text||n.title).length, recs = (p.recs||[]).length;
+  const linked = (p.relations||[]).length || people.some(x=>(x.relations||[]).some(r=>r.pid===id));
+  const extra = [memos?'메모 '+memos+'개':'', recs?'녹음 '+recs+'개':'', linked?'연결된 관계':''].filter(Boolean);
+  _openInfo('<div class="info-title"><div><div class="it-name">'+esc(p.name)+' 삭제</div><div class="it-sub">'+p.y+'년생 · '+(p.gender==='M'?'남':'여')+'</div></div></div>',
+    '<p class="del-note">이 명식을 삭제할까요?'+(extra.length?'<br>'+extra.join(', ')+'도 함께 지워집니다.':'')+'<br>지운 뒤 10초 안에 되돌릴 수 있습니다.</p>'
+    + '<div class="del-btns"><button type="button" class="btn-ghost" onclick="if(!justAsked())closeInfo()">취소</button><button type="button" class="btn-del" onclick="confirmDelete(\''+esc(id)+'\')">삭제</button></div>');
+  _askedAt = Date.now();
+}
+function confirmDelete(id){
+  if (justAsked()) return;
+  closeInfo();
+  const at = people.findIndex(x=>x.id===id); if(at<0) return;
+  finishDelete();
+  const person = people[at], links = [];
+  people.forEach(p=>(p.relations||[]).forEach((rel,i)=>{ if(rel.pid===id) links.push({pid:p.id, i, rel}); }));
+  const recKeys = (person.recs||[]).map(r=>'rec:'+id+':'+r.ts);
+  if (recKeys.length) store.set('ug_recTrash', store.get('ug_recTrash',[]).concat(recKeys));
+  _undo = {person, at, links, recKeys, wasCurrent: currentId===id, timer: setTimeout(finishDelete, 10000)};
   people = people.filter(x=>x.id!==id);
   people.forEach(p=>{ if(p.relations) p.relations = p.relations.filter(r=>r.pid!==id); });
   savePeople();
-  currentId = people[0] ? people[0].id : null; render(); toast('삭제되었습니다');
+  currentId = people[0] ? people[0].id : null; render();
+  const bar = $('#undoBar'); bar.querySelector('span').textContent = person.name+' 삭제됨'; bar.classList.add('show');
+}
+function undoDelete(){
+  const u = _undo; if(!u) return;
+  clearTimeout(u.timer); _undo = null; $('#undoBar').classList.remove('show');
+  store.set('ug_recTrash', store.get('ug_recTrash',[]).filter(k=>!u.recKeys.includes(k)));
+  if (!people.some(x=>x.id===u.person.id)){
+    people.splice(Math.min(u.at,people.length), 0, u.person);
+    u.links.forEach(l=>{ const p=people.find(x=>x.id===l.pid); if(p&&p.id!==u.person.id){ p.relations=p.relations||[]; p.relations.splice(Math.min(l.i,p.relations.length),0,l.rel); } });
+  }
+  if (u.wasCurrent || !currentId) currentId = u.person.id;
+  savePeople(); render(); toast('되돌렸습니다');
+}
+function finishDelete(){
+  if (_undo){ clearTimeout(_undo.timer); _undo = null; }
+  $('#undoBar').classList.remove('show');
+  purgeRecTrash();
+}
+function purgeRecTrash(){
+  const keys = store.get('ug_recTrash',[]); if(!keys.length) return;
+  store.set('ug_recTrash', []); keys.forEach(k=>idbDel(k));
 }
 
 /* ---------- 시작 ---------- */
@@ -4711,6 +4912,7 @@ function ensureSeed(){
 }
 (async function boot(){
   try{ history.replaceState({v:view, pid:currentId}, ''); }catch(e){}
+  setTimeout(()=>{ if(!_undo) purgeRecTrash(); }, 15000); // 되돌리기 시간이 끝나기 전에 앱을 닫은 경우
   if (!(settings.lock && hasCrypto)) people = store.get('ug_people', []);
   await tryRestoreFile();
   if (settings.lock && hasCrypto){
@@ -4725,11 +4927,14 @@ function ensureSeed(){
   }
 })();
 /* ---------- 백업 보호 상태 & 안내 ---------- */
+// 최근 이레 안에 원드라이브와 맞춘 적이 있는가
+function cloudFresh(){return !!(window.ugCloud&&ugCloud.linked()&&!store.get('ug_od_paused',false)&&Date.now()-ugCloud.lastSync()<7*86400000);}
 function backupStatus(){
   const cnt = people.filter(x=>!x._temp && x.id!=='sample1').length;
   const last = store.get('ug_lastFileBackup', 0);
   const days = last ? Math.floor((Date.now()-last)/86400000) : null;
   const chg = store.get('ug_changesSinceBackup', 0);
+  if (cloudFresh()) return {cnt, ok:true, days, chg, how:'cloud', msg:'원드라이브에 자동 저장 중'};
   if (hasFS && fileHandle) return {cnt, ok:true, days, chg, how:'file', msg:'데이터 파일에 자동 저장 중'};
   if (last && (Date.now()-last) < 7*24*3600*1000 && chg < 10) return {cnt, ok:true, days, chg, how:'manual', msg:days+'일 전 백업함'};
   if (last && chg >= 10) return {cnt, ok:false, days, chg, how:null, msg:'마지막 백업 후 '+chg+'건 변경됨'};
@@ -4812,7 +5017,7 @@ function showSetupGate(){
   if (!$('#setupGate').classList.contains('show')) pushNav({v:view, pid:currentId, m:'setup'});
   $('#setupGate').classList.add('show');
 }
-function closeSetupGate(){ $('#setupGate').classList.remove('show'); if (window._navGate){ window._navGate=false; } }
+function closeSetupGate(){ closePopup('setup'); if (window._navGate){ window._navGate=false; } }
 async function setupLink(){
   await linkDataFile();
   if (fileHandle){ settings.setupDone = true; store.set('ug_settings', settings); closeSetupGate(); }
@@ -4858,6 +5063,6 @@ async function offerSnapRestore(){
   }catch(e){ return false; }
 }
 </script>
-<script src="onedrive.js?v=20260926-short"></script>
+<script src="onedrive.js?v=20261225-easy"></script>
 </body>
 </html>
