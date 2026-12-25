@@ -1069,10 +1069,10 @@ window.SAJU_TERMS = {"1890":"010517020204045003052324040505020505231206060401070
   const TERM_BRANCH = [1,2,3,4,5,6,7,8,9,10,11,0]; // 小寒→丑, 立春→寅 ... 大雪→子
 
   // 생일 직전 節과 다음 節 찾기 (KST 기준 ts)
-  function surroundingTerms(bi) {
-    const ts = birthTs(bi);
+  function surroundingTerms(ts) {
+    const ky = new Date(ts).getUTCFullYear();
     const list = [];
-    for (const yy of [bi.y - 1, bi.y, bi.y + 1]) {
+    for (const yy of [ky - 1, ky, ky + 1]) {
       for (let i = 0; i < 12; i++) {
         const t = termTime(yy, i);
         if (t) list.push({ ts: tsOf(yy, t), termIdx: i, year: yy });
@@ -1084,6 +1084,30 @@ window.SAJU_TERMS = {"1890":"010517020204045003052324040505020505231206060401070
     return { prev, next };
   }
 
+  // ---- 한국 시계 이력 (IANA Asia/Seoul) ----
+  // [바뀐 시각(UTC), 시계의 UTC 차이(분), 서머타임]. 540=지금 표준시, 510=1954.3.21~1961.8.9 표준시
+  const CLOCKS = [
+    ['1948-05-31T15:00',600,1],['1948-09-12T14:00',540,0],['1949-04-02T15:00',600,1],['1949-09-10T14:00',540,0],
+    ['1950-03-31T15:00',600,1],['1950-09-09T14:00',540,0],['1951-05-05T15:00',600,1],['1951-09-08T14:00',540,0],
+    ['1954-03-20T15:00',510,0],
+    ['1955-05-04T15:30',570,1],['1955-09-08T14:30',510,0],['1956-05-19T15:30',570,1],['1956-09-29T14:30',510,0],
+    ['1957-05-04T15:30',570,1],['1957-09-21T14:30',510,0],['1958-05-03T15:30',570,1],['1958-09-20T14:30',510,0],
+    ['1959-05-02T15:30',570,1],['1959-09-19T14:30',510,0],['1960-04-30T15:30',570,1],['1960-09-17T14:30',510,0],
+    ['1961-08-09T15:30',540,0],
+    ['1987-05-09T17:00',600,1],['1987-10-10T17:00',540,0],['1988-05-07T17:00',600,1],['1988-10-08T17:00',540,0]
+  ].map(([t, off, dst]) => ({ s: Date.parse(t + ':00Z'), off, dst }));
+  CLOCKS.unshift({ s: -Infinity, off: 540, dst: 0 });
+  // 출생 당시 시계(wall)를 실제 시각으로 바꾼다. 시계를 되돌린 구간은 먼저 온 쪽으로 보고 twice로 알린다.
+  function civilClock(wall) {
+    const hit = CLOCKS.filter((c, i) => {
+      const u = wall - c.off * 60000, end = i + 1 < CLOCKS.length ? CLOCKS[i + 1].s : Infinity;
+      return u >= c.s && u < end;
+    });
+    // 시계를 앞당기며 건너뛴 구간은 바뀌기 전 시계로 읽는다.
+    const c = hit[0] || CLOCKS.filter(c2 => wall - c2.off * 60000 >= c2.s).pop();
+    return { utc: wall - c.off * 60000, dst: !!c.dst, old: c.off === 510 || c.off === 570, twice: hit.length > 1 };
+  }
+
   // ---- 사주 계산 본체 ----
   // input: {y,mo,d,h,min, noTime, gender:'M'|'F', correction:true(-30분), lateNight:true(야자시)}
   function calc(input) {
@@ -1091,20 +1115,25 @@ window.SAJU_TERMS = {"1890":"010517020204045003052324040505020505231206060401070
     // 시간 보정 (-30분: 한국 표준시 동경 135도 vs 서울 127.5도)
     let bi = { y: input.y, mo: input.mo, d: input.d, h: input.h ?? 12, min: input.min ?? 0 };
     const hasTime = !input.noTime;
-    if (hasTime && input.correction !== false) {
-      const dt = new Date(Date.UTC(bi.y, bi.mo - 1, bi.d, bi.h, bi.min) - 30 * 60000);
+    const wall = birthTs(bi);
+    // 출생(birth)일 때만 당시 시계를 반영한다. 달력·현재 운 조회는 지금 표준시로 읽는다.
+    const clock = hasTime && input.birth ? civilClock(wall) : { utc: wall - 540 * 60000, dst: false, old: false, twice: false };
+    const kst = clock.utc + 540 * 60000; // 절기표와 견줄 때 쓰는 한국 표준시 (30분 보정 없음)
+    const shift = input.correction !== false ? (clock.old ? 0 : 30) + (clock.dst ? 60 : 0) : (clock.dst ? 60 : 0);
+    if (hasTime && shift) {
+      const dt = new Date(wall - shift * 60000);
       bi = { y: dt.getUTCFullYear(), mo: dt.getUTCMonth() + 1, d: dt.getUTCDate(), h: dt.getUTCHours(), min: dt.getUTCMinutes() };
     }
 
     // 연주: 立春 기준
-    let yearNum = bi.y;
-    const lichun = termTime(bi.y, 1);
-    if (lichun && birthTs(bi) < tsOf(bi.y, lichun)) yearNum = bi.y - 1;
+    let yearNum = new Date(kst).getUTCFullYear();
+    const lichun = termTime(yearNum, 1);
+    if (lichun && kst < tsOf(yearNum, lichun)) yearNum = yearNum - 1;
     const yearIdx = mod(yearNum - 4, 60);
     const yStem = mod(yearIdx, 10), yBranch = mod(yearIdx, 12);
 
     // 월주: 직전 節
-    const { prev, next } = surroundingTerms(bi);
+    const { prev, next } = surroundingTerms(kst);
     const mBranch = TERM_BRANCH[prev.termIdx];
     // 월간: 년간에 따라 寅월 시작 천간 = (년간%5)*2+2
     const monthNo = mod(mBranch - 2, 12); // 寅=0
@@ -1156,7 +1185,8 @@ window.SAJU_TERMS = {"1890":"010517020204045003052324040505020505231206060401070
     const wollyeong = HIDDEN[BRANCHES[mBranch]].slice(-1)[0];
 
     return { pillars, luck, luckStart, forward, gongmang, cheoneul, wollyeong,
-      yearNum, corrected: bi, hasTime, dayIdx60: dIdx };
+      yearNum, corrected: bi, hasTime, dayIdx60: dIdx, clock,
+      justAfterTerm: hasTime && input.correction !== false && kst - prev.ts < 30 * 60000 ? prev.termIdx : null };
   }
 
   // ---- 합충파형해 ----
@@ -2005,15 +2035,24 @@ function computed(p){
     const dt = new Date(Date.UTC(sy,sm-1,sd,hh??12,mm??0) + 2*3600000);
     cy=dt.getUTCFullYear(); cm=dt.getUTCMonth()+1; cd=dt.getUTCDate(); hh=dt.getUTCHours(); mm=dt.getUTCMinutes();
   }
-  const r = E.calc({y:cy,mo:cm,d:cd,h:hh,min:mm,noTime:p.noTime,gender:p.gender,correction:settings.correction,lateNight:settings.lateNight});
+  const r = E.calc({y:cy,mo:cm,d:cd,h:hh,min:mm,noTime:p.noTime,gender:p.gender,correction:settings.correction,lateNight:settings.lateNight,birth:true});
   const lun = lunarFromSolar(sy,sm,sd);
   return Object.assign(r,{solar:{y:sy,mo:sm,d:sd},lunar:lun});
 }
 // 입춘 기준 yearNum은 연주 전용. 나이·대운 연도는 실제 양력 생년 c.solar.y로 계산한다.
+// 출생 당시 시계 때문에 달리 계산한 점. 해당하는 사람에게만 나온다.
+function clockNotes(c){
+  const n=[],k=c.clock||{};
+  if(k.dst)n.push('서머타임 1시간 뺌');
+  if(k.old&&settings.correction)n.push('옛 표준시라 30분 보정 안 함');
+  if(k.twice)n.push('시계를 되돌린 때라 같은 시각이 두 번 있었음');
+  if(c.justAfterTerm!=null)n.push('절기 '+MONTH_TERM_NAMES[c.justAfterTerm]+' 직후 출생');
+  return n;
+}
 function calculationSummary(p,c){
   if(p.noTime) return '출생 시간 모름 · 시주는 계산하지 않습니다';
   return '입력 '+pad2(p.h)+':'+pad2(p.min)+' → 적용 '+c.corrected.y+'.'+pad2(c.corrected.mo)+'.'+pad2(c.corrected.d)+' '+pad2(c.corrected.h)+':'+pad2(c.corrected.min)
-    +' · '+(settings.correction?'−30분 보정':'시간 보정 없음')+(p.twinNext?' · 차시법 +2시간':'');
+    +' · '+[...(settings.correction?(c.clock.old?[]:['−30분 보정']):['시간 보정 없음']),...clockNotes(c)].join(' · ')+(p.twinNext?' · 차시법 +2시간':'');
 }
 function showCalculationBasis(){
   const p=people.find(x=>x.id===currentId);if(!p)return;const c=computed(p);
@@ -2024,7 +2063,7 @@ function showCalculationBasis(){
     +_infoRow('날짜 전환',settings.lateNight?'보정 후 23시에도 당일 일주 유지':'보정 후 23시부터 다음날 일주 적용')
     +_infoRow('나이 표시','세는나이 = 조회 연도 − 양력 출생연도 + 1. 입춘 전후의 연주 연도와 구분합니다.')
     +_infoRow('대운 기준',(c.forward?'순행 · 다음 절기':'역행 · 직전 절기')+'까지의 일수 ÷ 3을 반올림한 대운수 '+c.luckStart+'부터 10년 간격으로 표시합니다. 시작 시각을 정밀 계산한 값과는 다를 수 있습니다.')
-    +_infoRow('절기·보정','월운 기간은 앱에 내장된 절기표의 한국 시각(KST) 기준입니다. −30분은 고정 보정이며 출생 지역별 경도·균시차를 개별 계산하지 않습니다.'));
+    +_infoRow('절기·보정','월운 기간은 앱에 내장된 절기표의 한국 시각(KST) 기준입니다. −30분은 고정 보정이며 출생 지역별 경도·균시차를 개별 계산하지 않습니다. 서머타임(1948~51, 1955~60, 1987~88년)과 1954.3.21~1961.8.9 옛 표준시는 출생일을 보고 자동으로 반영합니다.'));
 }
 function setChartMode(mode){settings.chartMode=mode==='simple'?'simple':'detail';store.set('ug_settings',settings);render();}
 function setDisplayMode(mode){
@@ -2854,8 +2893,9 @@ function renderHome(){
   const today=koreaDate();
   const shownYear=yearSel?yearSel.year:today.y;
   const quickDate=quickLevel?(window._fortuneDate||today):{...today,y:shownYear,d:Math.min(today.d,new Date(Date.UTC(shownYear,today.mo,0)).getUTCDate())};
-  const quickP=E.calc({...quickDate,noTime:false,gender:p.gender,correction:false,lateNight:false}).pillars;
-  const shownYearP=quickLevel?{...quickP.year,year:quickDate.y}:(yearSel||{...quickP.year,year:quickDate.y});
+  const quickC=E.calc({...quickDate,noTime:false,gender:p.gender,correction:false,lateNight:false}),quickP=quickC.pillars;
+  // 입춘 전에는 아직 지난해 세운이므로 연도 표시도 세운의 해를 따른다.
+  const shownYearP=quickLevel?{...quickP.year,year:quickC.yearNum}:(yearSel||{...quickP.year,year:quickC.yearNum});
   const showLuck=depth>0&&!!luckSel,showYear=depth>1,showMonth=depth>1&&(quickLevel===2||quickLevel===3),showDay=depth>1&&quickLevel===3;
   const activeRelations=E.relations(P,[...(showLuck?[{...luckSel,label:'대운'}]:[]),...(showYear?[{...shownYearP,label:'세운'}]:[]),...(showMonth?[{...quickP.month,label:'월운'}]:[]),...(showDay?[{...quickP.day,label:'일운'}]:[])]);
   const relationScope=['원국',...(showLuck?['대운']:[]),...(showYear?['세운']:[]),...(showMonth?['월운']:[]),...(showDay?['일운']:[])].join(' + ');
@@ -3031,6 +3071,7 @@ function renderHome(){
    +   (p.tag?'<div class="hdr-tag">'+esc(p.tag)+'</div>':'')
    +   '<div class="dates"><span class="sol"><b>양력</b> '+c.solar.y+'/'+pad2(c.solar.mo)+'/'+pad2(c.solar.d)+'</span>'
    +   '<span class="lun"><b>음력</b> '+lunTxt+' '+timeTxt+'</span></div>'
+   +   (clockNotes(c).length?'<div class="hdr-tag">'+esc(clockNotes(c).join(' · '))+'</div>':'')
    +   (p._temp?'<div class="hdr-btns keep"><button class="hb-save" onclick="keepTemp(\''+p.id+'\')">저장하기</button></div>':'')
    +   '<div class="hdr-btns hdr-menu'+(window._hdrOpen?' open':'')+'">'
    +     '<button class="hb-main" onclick="showNow(\''+p.id+'\')">현재</button>'
@@ -3251,7 +3292,7 @@ function reportHtml(p,year,options){
   const table=(headers,rows)=>'<table class="report-table"><thead><tr>'+headers.map(s=>'<th>'+esc(s)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(s=>'<td>'+esc(s)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   const section=(title,body)=>'<section class="report-section"><h2>'+esc(title)+'</h2>'+body+'</section>';
   let h='<header class="report-head"><h1>운명공부 · '+year+'년 명식 보고서</h1><p class="report-meta">'+(options.private?'이름·출생 정보 비공개':esc(p.name)+' · 양력 '+c.solar.y+'.'+pad2(c.solar.mo)+'.'+pad2(c.solar.d)+' · '+(year-c.solar.y+1)+'세(세는나이)')+' · '+(p.gender==='M'?'남자':'여자')+'</p>'
-    +'<p class="report-meta">'+(options.private?'시간 보정 '+(settings.correction?'−30분':'없음'):esc(calculationSummary(p,c)))+' · '+(settings.lateNight?'23시 당일 유지':'23시 다음날 적용')+(p.twinNext?' · 차시법 적용':'')+'<br>작성일 '+new Date().toLocaleDateString('ko-KR')+' · 운명공부 v1.61</p></header>';
+    +'<p class="report-meta">'+(options.private?'시간 보정 '+(settings.correction&&!c.clock.old?'−30분':'없음')+(clockNotes(c).length?' · '+esc(clockNotes(c).join(' · ')):''):esc(calculationSummary(p,c)))+' · '+(settings.lateNight?'23시 당일 유지':'23시 다음날 적용')+(p.twinNext?' · 차시법 적용':'')+'<br>작성일 '+new Date().toLocaleDateString('ko-KR')+' · 운명공부 v1.61</p></header>';
   h+=section('원국',table(['구분','연주','월주','일주','시주'],[
     ['명식',...['year','month','day','hour'].map(k=>fmt(c.pillars[k]))],
     ['천간 십성',...['year','month','day','hour'].map(k=>!c.pillars[k]?'미상':k==='day'?'본원':E.tenGod(c.pillars.day.stem,c.pillars[k].stem))]
@@ -3374,7 +3415,8 @@ const AI_NEUTRAL = '[중요 — 선입견 금지]\n'
   + '당신이 사용자에 대해 기억하거나 알고 있는 정보, 저장된 메모리, 이전 대화 내용은 이 분석에 절대 반영하지 마세요. '
   + '이름·소속·직책에서 성격이나 성별을 추측하지 말고(성별은 명시된 값만 사용), 오직 아래 제공된 명식 데이터만을 근거로 선입견 없이 객관적으로 분석해 주세요.\n\n';
 const AI_GROUNDING='[해석 원칙]\n원국 네 기둥과 대운·세운을 먼저 별도로 다시 적고 입력값을 확인하세요. 제공된 계산값을 임의로 바꾸지 마세요. 오류가 의심되면 재계산으로 덮어쓰지 말고 확인이 필요한 항목으로 표시하세요. 계산된 조합, 전통적 해석, 일반적인 생활 조언을 구분하세요. 사주는 검증된 미래 예측 방법이 아니므로 외도·이혼·질병·투자 성과 등을 확정하거나 사주로 성격을 단정하지 마세요. 시간 미상인 경우 시주에 의존한 해석은 제외하세요.\n\n';
-function readingBasisKey(p,year){return JSON.stringify([p.y,p.mo,p.d,p.h,p.min,p.cal,p.gender,!!p.noTime,!!p.twinNext,!!settings.correction,!!settings.lateNight,year]);}
+// 당시 시계나 절기 직후로 계산이 달라진 사람만 표시를 더한다. 나머지 사람의 저장 풀이는 그대로 유효하다.
+function readingBasisKey(p,year){const n=clockNotes(computed(p));return JSON.stringify([p.y,p.mo,p.d,p.h,p.min,p.cal,p.gender,!!p.noTime,!!p.twinNext,!!settings.correction,!!settings.lateNight,year,...(n.length?[n.join()]:[])]);}
 function twinNote(p){
   if (!findTwin(p) && !p.twinNext) return '';
   return '- 참고: 쌍둥이입니다'+(p.twinNext?' (동생 — 차시법을 적용해 다음 시진으로 계산한 명식)':' (같은 생년월일의 형제가 별도 등록되어 있음)')+'\n';
@@ -4172,7 +4214,7 @@ function renderCompareN(){
 /* ---------- 설정 ---------- */
 function renderSettings(){
   return '<div id="cloudSettings">'+(window.ugCloud?ugCloud.settingsHtml():'')+'</div><div class="card"><div style="font-size:18px;font-weight:800;margin-bottom:6px">설정</div>'
-   + '<div class="set-row"><div>시간 보정 (−30분)<div class="desc">서울 경도 기준의 고정 보정입니다. 출생 지역별 경도·균시차를 개별 계산하지 않습니다. 적용 전후 시간은 명식 상단에서 확인하세요.</div></div>'
+   + '<div class="set-row"><div>시간 보정 (−30분)<div class="desc">서울 경도 기준의 고정 보정입니다. 출생 지역별 경도·균시차를 개별 계산하지 않습니다. 서머타임과 1954~1961년 옛 표준시는 자동으로 반영합니다. 적용 전후 시간은 명식 상단에서 확인하세요.</div></div>'
    +   '<label class="switch"><input type="checkbox" '+(settings.correction?'checked':'')+' onchange="setOpt(\'correction\',this.checked)"><span class="slider"></span></label></div>'
    + '<div class="set-row"><div>야자시 적용<div class="desc">끄면 23시부터 다음날 일주로 계산 (정자시법 · 강헌 방식) — 켜면 당일 유지(야자시법)</div></div>'
    +   '<label class="switch"><input type="checkbox" '+(settings.lateNight?'checked':'')+' onchange="setOpt(\'lateNight\',this.checked)"><span class="slider"></span></label></div>'
@@ -4209,7 +4251,7 @@ function renderSettings(){
    + '<div class="memo-label" style="margin-top:16px">자동 복구 지점 <span style="font-weight:400;color:#616e7e;font-size:12px">이 기기에 자동 보관 (최근 12개)</span></div><p class="section-hint">기기 안의 복구 지점은 브라우저 데이터와 함께 삭제될 수 있습니다. 별도 파일로도 백업하세요. 내보내기 후 다운로드된 파일을 확인해 주세요.</p>'
    + '<div id="snapList"><div style="font-size:13px;color:#9aa0a8">불러오는 중…</div></div>'
    + '</div>'
-   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.66<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
+   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.67<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
 }
 function setOpt(k,v){ settings[k]=v; store.set('ug_settings',settings); toast('설정이 적용되었습니다'); render(); }
 async function exportData(){
@@ -4350,11 +4392,12 @@ function parsePaste(){
   segSet('f-cal', r.cal||'S');
   toast('인식됨: '+(r.name||'이름?')+' · '+r.y+'-'+pad2(r.mo)+'-'+pad2(r.d)+(r.h!=null?' '+pad2(r.h)+':'+pad2(r.min):' 시간모름')+(r.cal==='L'?' 음력':r.cal==='LL'?' 음력윤달':'')+' — 확인 후 저장하세요');
 }
-function parseDateStr(s){
+function parseDateStr(s, cal){
   const d = (s||'').replace(/\D/g,'');
   if (d.length!==8) return null;
   const y=+d.slice(0,4), mo=+d.slice(4,6), dd=+d.slice(6,8);
   if (y<1891||y>2050||mo<1||mo>12||dd<1||dd>31) return null;
+  if (cal && cal!=='S') return dd<=30 ? [y,mo,dd] : null; // 음력 날짜는 음력표로 확인한다 (saveForm)
   const chk = new Date(y, mo-1, dd);
   if (chk.getMonth()!==mo-1 || chk.getDate()!==dd) return null;
   return [y,mo,dd];
@@ -4382,7 +4425,7 @@ function clearTemps(keepId){
 function saveForm(temp){
   const name = $('#f-name').value.trim() || (temp ? '이름모름' : '');
   if (!name){ toast('이름을 입력해 주세요'); return; }
-  const pd = parseDateStr($('#f-date').value);
+  const pd = parseDateStr($('#f-date').value, segVal('f-cal'));
   if (!pd){ toast('생년월일을 확인해 주세요 (예: 19831212)'); return; }
   const [y,mo,d] = pd;
   const pt = parseTimeStr($('#f-time').value);
