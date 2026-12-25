@@ -1103,6 +1103,16 @@ body{color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:br
 @media(min-width:900px){#app #main .strip :is(.num,.stg,.sub,.sub2){font-size:14px;letter-spacing:0}}
 @media(prefers-reduced-motion:reduce){#app button,.modal button,.graph-modal button{transition:none}#app button:active,.modal button:active,.graph-modal button:active{transform:none}}
 }
+/* 펼친 휴대폰: 여덟 기둥이 좁게 서므로 관계 표시와 지장간이 잘리지 않게 줄인다 */
+@media screen and (min-width:660px) and (max-width:899px){
+#app #main.with-notebook .card-pillars{padding-inline:8px}
+#app #main.with-notebook .compare-inline{gap:4px 3px}
+#app #main.with-notebook .compare-inline .hid button{font-size:clamp(12px,2.7cqw,18px);padding:0}
+#app #main.with-notebook .card-pillars .relbar{gap:1px;padding:1px 0}
+#app #main.with-notebook .card-pillars .relbar button{padding:0;flex:0 1 auto}
+#app #main.with-notebook .card-pillars .relbar button>:is(i,b){zoom:.8}
+#app #main.with-notebook .card-pillars .relbar sup{font-size:8px;margin-left:-2px;letter-spacing:-.05em}
+}
 </style>
 </head>
 <body>
