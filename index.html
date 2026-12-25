@@ -873,6 +873,236 @@ main[data-mode=standard] .card-pillars .relbar{height:22px;min-height:22px;flex-
 main[data-mode=standard] .card-pillars .is-vacant .tile.empty{background:#f6f8fa;color:#9baab7;border:1px dashed #e1e7ec;box-shadow:none}
 main[data-mode=standard] .card-pillars .is-vacant .fortune-add{cursor:pointer;width:100%;font-size:22px;font-weight:400;font-family:inherit}
 main[data-mode=standard] .card-pillars .is-vacant .role{color:#9da9b3}
+/* ===== v1.68 화면 다듬기: 보이는 모양만 바꾼다. 계산, 저장, 배치 순서는 그대로 =====
+   원칙: 바탕과 버튼은 조용하게, 색은 오행 타일만. 강조색은 남색 하나.
+   글자 굵기 400/600/700, 모서리 카드 18 · 버튼과 입력칸 12, 그림자와 덧칠 없음 */
+@media screen{
+:root{--bg:#f4f5f7;--ink:#1d2530;--ink2:#46515e;--mute:#5f6a76;--line:#e6e9ed;--soft:#eef2f6;--navy:#1e3a5f;--r:18px;--rc:12px;--sh:none}
+body{color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word}
+#app button,.modal button,.graph-modal button{transition:transform .12s ease}
+#app button:active,.modal button:active,.graph-modal button:active{transform:scale(.97)}
+
+/* 카드와 제목 */
+#app #main .card,#app #main .acc,#app #main .hdr-card,#app #main .card-pillars,#app #main .home-secondary>.card{border:0;border-radius:var(--r);box-shadow:none}
+#app #main .card>div[style*="font-weight:800"]{font-weight:700!important;letter-spacing:-.02em}
+#app #main .section-hint,#app #main .set-row .desc,#app #main .desc{font-size:14px!important;line-height:1.65;color:var(--mute)!important}
+#app #main button+.section-hint,#app #main button+p{margin-top:12px}
+#app #main .btn-primary+.btn-ghost{margin-top:8px}
+.btn-primary,.btn-ghost{border-radius:var(--rc);min-height:50px;font-size:16px;font-weight:600}
+.btn-ghost{background:var(--soft);color:var(--navy)}
+#app #main details>summary{cursor:pointer}
+#app #main .card>details>summary{padding:10px 0;font-size:15px;color:var(--ink2)}
+
+/* 홈 */
+#app .page-heading{margin:8px 4px 18px}
+#app .page-heading h1{font-size:28px;font-weight:700;letter-spacing:-.03em;color:var(--ink)}
+#app .page-heading small,#app .muted{font-size:13px;color:var(--mute)}
+#app .soft-btn{background:var(--soft);color:var(--navy);border-radius:999px;min-height:44px;padding:10px 18px;font-size:14px;font-weight:600}
+#app .page-heading .soft-btn{background:#fff}
+#app .calendar-page .page-heading .soft-btn{background:var(--soft)}
+#app .text-btn{min-height:44px;font-size:14px;color:var(--navy);padding:8px 4px}
+#app .today-card{background:var(--navy);border-radius:var(--r);box-shadow:none;padding:22px}
+#app .today-card h2{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:14px 0 4px;font-variant-numeric:tabular-nums}
+#app .today-card p{font-size:16px;color:#dbe4ec}
+#app .today-card .section-row span,#app .today-card>small{font-size:14px;color:#dbe4ec}
+#app .today-card .soft-btn{background:rgba(255,255,255,.14);color:#fff}
+#app .dash section+section{margin-top:28px}
+#app .section-row h2{font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0 4px 10px}
+#app .recent-person,#app .dashboard-notes{border:0;border-radius:var(--r)}
+#app .recent-person{padding:14px 12px}
+#app .recent-person b{font-size:16px;font-weight:600}
+#app .recent-person small{font-size:12px;color:var(--mute);margin:4px 0 10px}
+#app .day-pair i{width:36px;height:38px;border-radius:8px;font-size:24px;font-weight:600}
+#app .day-pair :is(.e0,.e1,.e4){color:#fff}
+#app .note-preview{padding:16px 18px;border-color:var(--line)}
+#app .note-preview b{font-size:16px;font-weight:600}
+#app .note-preview small{font-size:13px;color:var(--mute)}
+#app .note-preview p{font-size:15px;color:var(--ink2);line-height:1.5}
+#app .save-status{border:0;background:#fff;border-radius:var(--rc);font-size:14px;color:var(--mute);min-height:46px}
+#app .save-status span{overflow-wrap:anywhere;min-width:0}
+#app .save-status strong{font-weight:600}
+
+/* 목록 */
+#app .search{border-radius:var(--rc);box-shadow:none;font-size:16px;border:1px solid transparent}
+#app .search::placeholder{color:#79838e}
+#app .search:focus{outline:0;border-color:var(--navy)}
+#app .sortwrap .gseg,.gseg,.seg{background:#e9edf1;border-radius:var(--rc);padding:3px}
+#app .sortwrap .gseg button{flex:1;min-height:40px;font-size:14px!important;padding:8px 2px!important;white-space:nowrap}
+.gseg button,.seg button{color:var(--mute);font-weight:600;border-radius:9px}
+.gseg button.on,.seg button.on{color:var(--navy);box-shadow:none;font-weight:700}
+#app .cmp-toggle{border:1px solid #cbd4dd;border-radius:var(--rc);font-weight:600;font-size:14px;min-height:46px}
+#app .person-row{border-radius:var(--r);box-shadow:none;padding:15px 8px 15px 16px;margin-bottom:8px;gap:13px}
+#app .person-row .avatar{border-radius:13px;width:46px;height:46px;font-size:23px;font-weight:600;flex:none}
+#app .person-row .info{min-width:0}
+#app .person-row .info b{font-size:17px;font-weight:600;margin-right:3px}
+#app .person-row .info>span{font-size:13px!important;color:var(--mute)!important;font-weight:400!important;display:inline-block}
+#app .person-row .info div{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+#app .person-row .ganji{font-size:14px;color:var(--navy);white-space:nowrap}
+#app .person-row .ym-del{min-width:40px;min-height:44px;color:#8b95a0;padding:0!important}
+
+/* 명식 화면: 머리 카드 */
+#app #main[data-view=home] .hdr-card{padding:12px 16px 12px;border-radius:var(--r);margin-bottom:8px}
+#app #main[data-view=home] .hdr-row{align-items:center}
+#app #main[data-view=home] .hdr-row .name{font-size:24px;font-weight:700;letter-spacing:-.03em}
+#app #main[data-view=home] .hdr-row .badge.eq{font-size:13px;font-weight:600;padding:7px 11px}
+#app #main[data-view=home] .hdr-more{border:0;background:var(--soft);border-radius:var(--rc);min-width:44px;min-height:38px;padding:4px 10px}
+#app #main[data-view=home] .hdr-more.on{background:var(--navy)}
+#app #main .hdr-tag{font-size:14px;font-weight:600;margin-top:1px}
+#app #main[data-view=home] .dates{font-size:15px;color:var(--ink2);margin-top:4px;gap:0 14px;font-variant-numeric:tabular-nums}
+#app #main .hdr-card .dates b{font-size:13px;font-weight:600}
+#app #main .hdr-btns button{border-radius:var(--rc);min-height:44px;font-weight:600;background:var(--soft);color:var(--navy)}
+#app #main .hdr-btns .hb-save{background:var(--navy);color:#fff}
+
+/* 명식 화면: 원국 표 */
+#app #main[data-view=home] .card-pillars{padding:10px 12px 6px;margin-bottom:8px}
+#app .chart-context{font-size:13px;color:var(--mute);margin-bottom:6px;min-height:30px}
+#app .chart-context button{background:var(--soft);color:var(--navy);border-radius:999px;padding:5px 12px;min-height:30px;font-weight:600;white-space:nowrap}
+#app #main .card-pillars .pcol,#app #main .card-pillars .fortune-col{text-align:center}
+#app #main .card-pillars .pcol .role{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px}
+#app #main .card-pillars .is-vacant .role{color:#7c8792}
+#app #main .card-pillars .compare-inline .tg,#app #main .card-pillars .compare-inline .btg{font-size:clamp(13px,3.5cqw,17px);font-weight:600;color:var(--ink);line-height:1.5}
+#app #main .card-pillars .compare-inline .tile{border-radius:11px;background-image:none;font-weight:600;margin-bottom:4px}
+#app #main .card-pillars .is-vacant .tile.empty{background:#f8f9fa;border:1px dashed #d5dbe1;color:#8592a0}
+#app #main .card-pillars .pcol .gs{font-size:clamp(12.5px,3.2cqw,15px);color:var(--mute);margin-top:1px}
+#app #main .card-pillars .pcol .agecap{font-size:12.5px;color:var(--mute);margin-top:3px}
+#app #main .card-pillars .relbar{background:#f3f5f7;border-radius:7px}
+#app #main .card-pillars .hid{height:28px;min-height:28px;margin:2px 0 1px}
+#app #main .card-pillars .compare-inline .hid button{font-size:clamp(14px,3.6cqw,18px);font-weight:600;color:var(--ink)!important}
+#app .compare-inline .fortune-4{border-right-color:var(--line)!important}
+#app .chart-sinsal{border-color:var(--line);margin-top:8px;padding-top:2px}
+#app .chart-sinsal summary{font-size:15px;font-weight:600;color:var(--ink);padding:8px 0}
+#app .chart-sinsal summary span{font-size:13px;color:var(--mute)}
+#app .sin-cell{font-size:clamp(12.5px,3.2cqw,15px);color:var(--ink2);border-color:var(--line)}
+
+/* 명식 화면: 대운 · 세운 · 월운 */
+#app #main .home-secondary>.card{padding:13px 10px 10px;margin-bottom:8px}
+#app #main .strip-title{font-size:17px;font-weight:700;letter-spacing:-.02em;border:0;margin:0 4px 8px;padding:0}
+#app #main .strip-title small{font-size:13px;color:var(--mute)!important;font-weight:400!important;margin-left:3px}
+#app #main .strip{gap:3px}
+#app #main .strip.m12{gap:2px}
+#app #main .strip .scell{border-radius:9px;padding:5px 0 4px;letter-spacing:-.05em}
+#app #main .strip .scell.sel{background:#e3eaf2;box-shadow:0 0 0 1px #9fb2c7}
+#app #main .strip .mini{background-image:none;border-radius:7px;margin:2px 1px;width:calc(100% - 2px);letter-spacing:0}
+#app #main .strip .num{font-size:12px;font-weight:600;color:var(--ink2)!important;margin:0 0 1px;line-height:1.4;font-variant-numeric:tabular-nums}
+#app #main .strip .sub2+.num{font-size:11px;font-weight:400!important;color:var(--mute)!important;margin:0}
+#app #main .strip .stg,#app #main .strip .sub{font-size:12px;font-weight:600;color:var(--ink);line-height:1.45;margin:0}
+#app #main .strip .sub2{font-size:12px;color:var(--mute);line-height:1.45;margin:0}
+#app #main .strip.m12 .num,#app #main .strip.m12 .stg,#app #main .strip.m12 .sub,#app #main .strip.m12 .sub2{font-size:11.5px;letter-spacing:-.06em}
+
+/* 접는 칸 */
+#app #main .home-primary>.acc,#app #main .home-extras .acc,#app #main .acc{margin-bottom:8px}
+#app #main .acc-head{padding:9px 16px;min-height:46px}
+#app #main .acc-head b{font-size:16px;font-weight:600;white-space:nowrap}
+#app #main .acc-head .preview{font-size:13.5px;color:var(--mute)}
+#app #main .acc-head .chev{color:#8b95a0;font-size:14px}
+#app #main .acc-body{padding:2px 16px 18px}
+#app .relation-list button{border-color:var(--line);padding:12px 3px}
+#app .relation-list b{font-size:14px;font-weight:600;color:var(--ink)}
+#app .relation-list small{font-size:13px;color:var(--mute)}
+#app .relation-section summary{font-size:15px;font-weight:600}
+#app #chart-relation-description,#app #relation-explanation{font-size:15px;line-height:1.7;color:var(--ink2)}
+#app #chart-relation-focus{background:#f6f8fa;border-radius:var(--rc);padding:12px}
+#app .relation-focus-head{font-size:15px}
+.rd-text{font-size:17px;line-height:1.8;color:var(--ink)}
+
+/* 메모 */
+#app .notebook-launch{border:0;border-radius:var(--r);padding:9px 16px;min-height:46px;margin-bottom:8px}
+#app .notebook-launch strong{font-size:16px;font-weight:600;color:var(--ink)}
+#app .notebook-launch span{font-size:13.5px;color:var(--mute)}
+#app .home-notebook{border:0;border-radius:var(--r);box-shadow:none}
+#app .nb-header button,#app .nb-font button{background:var(--soft);color:var(--navy);border-radius:10px;min-width:40px;min-height:40px;font-weight:600}
+#app .nb-context button,#app .nb-select,#app .nb-year,#app .nb-title{border-color:#d8dee4;border-radius:var(--rc);min-height:44px;font-size:15px;color:var(--ink)}
+#app .nb-title{font-size:17px}
+#app .nb-meta{font-size:13px;color:var(--mute)}
+#app .nb-editor{background:#fff;color:var(--ink);border-color:var(--line)}
+#app .nb-editor::placeholder{color:#7f8994}
+#app .nb-editor:focus{background:#fff;box-shadow:none}
+#app .nb-footer{font-size:13px;color:var(--mute);border-color:var(--line)}
+#app .nb-footer button{font-size:14px;font-weight:600;color:var(--navy);min-height:40px}
+#app .nb-recordings{border-color:var(--line)}
+#app .nb-recordings>summary{font-size:14px;color:var(--ink2);padding:13px 16px}
+#app .home-notebook>details>summary{font-size:15px;color:var(--ink2);padding-block:10px}
+#app .memo-heading{flex-wrap:wrap;font-size:20px;font-weight:700;letter-spacing:-.02em;gap:4px 10px}
+#app .memo-heading small{font-size:14px;font-weight:400;color:var(--mute)}
+#app .memo-heading .icon-btn{margin-left:auto;background:var(--soft);color:var(--navy);border-radius:999px;font-size:14px;font-weight:600;padding:8px 16px}
+#app .memo-review-item{border-color:var(--line);padding:4px 0}
+#app .memo-review-item summary{font-size:16px;line-height:1.55;color:var(--ink);padding:12px 0}
+#app .memo-review-item .rd-text{font-size:17px;margin:4px 0 12px}
+
+/* 만세력 */
+#app .calendar-page{border-radius:var(--r);padding:16px 12px 20px}
+#app .calendar-controls input{font-size:20px;color:var(--ink)}
+#app .calendar-controls button{min-width:44px;min-height:44px;color:var(--navy)}
+#app .calendar-week{font-size:13px;color:var(--mute)}
+#app .calendar-day{border-radius:var(--rc);gap:2px;font-variant-numeric:tabular-nums}
+#app .calendar-day b{font-size:16px;font-weight:600}
+#app .calendar-day small{font-size:12px;color:var(--mute)}
+#app .calendar-day em{font-size:12px;font-weight:600;color:var(--navy)}
+#app .calendar-day.today b{color:#fff;background:var(--navy);border-radius:999px;min-width:28px;line-height:24px;text-align:center}
+#app .calendar-day.selected{background:#e3eaf2;border-color:transparent}
+#app .calendar-detail{border-color:var(--line);font-size:16px}
+#app .calendar-detail p{font-size:16px;line-height:1.7;color:var(--ink2);margin:4px 0 12px}
+
+/* 설정 */
+#app .set-row{border-color:var(--line);gap:18px;font-size:17px}
+#app .switch input:not(:checked)+.slider{background:#c0c9d2}
+.pw-row input,.pw-row button{min-height:46px;font-size:15px;border-radius:var(--rc)}
+
+/* 입력 창과 설명 창 */
+.modal{border-radius:22px 22px 0 0}
+.modal h2{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.modal .f-row label,.f-row label{font-size:14px;color:var(--ink2)}
+.modal .f-row label small{color:var(--mute)!important}
+.modal .f-row input[type=text]{border-color:#d3d9e0;border-radius:var(--rc);min-height:50px;font-size:17px}
+.modal .f-row input:focus,.modal .f-row textarea:focus{outline:0;border-color:var(--navy)}
+.modal ::placeholder{color:#79838e}
+.modal #pasteRow,.modal #pasteRow textarea,.modal #pasteRow button{border-radius:var(--rc)!important}
+.modal #pasteRow{background:var(--soft)!important;padding:14px!important}
+.modal #pasteRow button{min-height:46px;font-size:15px!important;font-weight:600!important}
+.modal .seg button{min-height:44px;font-size:16px}
+.gclose{background:var(--soft);color:var(--navy);border-radius:999px;font-size:14px;font-weight:600;padding:8px 14px}
+.graph-modal .relbar{background:#f3f5f7;border-radius:7px}
+.graph-modal .tile{background-image:none}
+.info-title .tile{border-radius:11px;background-image:none}
+.info-title .it-name{font-size:20px;font-weight:700;color:var(--ink)}
+.info-title .it-sub{font-size:14px;color:var(--mute)}
+.info-row{font-size:16.5px;line-height:1.7;color:var(--ink);border-color:var(--line);padding:12px 0}
+.info-row b{font-size:14px;font-weight:600;color:var(--mute);padding-top:3px}
+
+/* 아래 메뉴와 추가 버튼 */
+#app nav{background:#fff;border-top:1px solid var(--line)}
+#app nav button{color:#6b7682}
+#app nav button.on{color:var(--navy)}
+#app nav button.on span{font-weight:700}
+#app .fab{width:56px;height:56px;font-size:28px;font-weight:400;box-shadow:0 4px 14px rgba(30,58,95,.24)}
+.toast{border-radius:var(--rc);font-size:15px;white-space:normal;max-width:calc(100vw - 32px);width:max-content}
+
+@media(max-width:380px){
+ #app .person-row{padding:14px 4px 14px 12px;gap:8px}
+ #app .person-row .avatar{width:42px;height:42px;font-size:21px}
+ #app .person-row .ganji{font-size:13px}
+ #app .person-row .info div{font-size:13.5px;letter-spacing:-.03em}
+ #app .person-row .ym-del{min-width:34px}
+ #app .calendar-page{padding-inline:8px}
+ #app .calendar-day small,#app .calendar-day em{font-size:11.5px}
+ #app .recent-person{padding:13px 9px}
+ #app .day-pair i{width:32px;height:35px;font-size:21px}
+ #app #main .strip .num,#app #main .strip .stg,#app #main .strip .sub,#app #main .strip .sub2{font-size:11.5px}
+ #app #main .strip.m12 .num,#app #main .strip.m12 .stg,#app #main .strip.m12 .sub,#app #main .strip.m12 .sub2{font-size:10.5px}
+ #app #main .strip .num{font-size:11px}
+ #app #main .strip .sub2+.num{font-size:10.5px}
+}
+@media(max-width:355px){#app #main .strip .sub2+.num{font-size:10px;letter-spacing:-.07em}}
+@media(min-width:700px){
+ #app #main .card-pillars .compare-inline .tg,#app #main .card-pillars .compare-inline .btg{font-size:clamp(13px,3cqw,17px)}
+ #app #main .card-pillars .compare-inline .hid button{font-size:clamp(13px,2.9cqw,18px)}
+ #app #main .card-pillars .pcol .gs{font-size:clamp(12px,2.8cqw,15px)}
+ #app #main:not(.with-notebook) .strip :is(.num,.stg,.sub,.sub2){font-size:14px;letter-spacing:0}
+ #app .sin-cell{font-size:clamp(12px,2.8cqw,15px)}
+}
+@media(min-width:900px){#app #main .strip :is(.num,.stg,.sub,.sub2){font-size:14px;letter-spacing:0}}
+@media(prefers-reduced-motion:reduce){#app button,.modal button,.graph-modal button{transition:none}#app button:active,.modal button:active,.graph-modal button:active{transform:none}}
+}
 </style>
 </head>
 <body>
@@ -4251,7 +4481,7 @@ function renderSettings(){
    + '<div class="memo-label" style="margin-top:16px">자동 복구 지점 <span style="font-weight:400;color:#616e7e;font-size:12px">이 기기에 자동 보관 (최근 12개)</span></div><p class="section-hint">기기 안의 복구 지점은 브라우저 데이터와 함께 삭제될 수 있습니다. 별도 파일로도 백업하세요. 내보내기 후 다운로드된 파일을 확인해 주세요.</p>'
    + '<div id="snapList"><div style="font-size:13px;color:#9aa0a8">불러오는 중…</div></div>'
    + '</div>'
-   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.67<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
+   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.68<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
 }
 function setOpt(k,v){ settings[k]=v; store.set('ug_settings',settings); toast('설정이 적용되었습니다'); render(); }
 async function exportData(){
