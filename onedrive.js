@@ -33,7 +33,7 @@
     if(OD.shown!==now){OD.shown=now;const box=document.getElementById('cloudSettings');if(box&&!box.contains(document.activeElement))refreshSettings();}
   }
   function status(message){OD.message=message;paint();}
-  const say=e=>navigator.onLine===false||e instanceof TypeError||/fetch|network|aborted|timed out/i.test(e?.message||'')?'인터넷 연결을 확인해 주세요 · 기기에는 저장됩니다':e?.message||'연결하지 못했습니다';
+  const say=e=>navigator.onLine===false||e instanceof TypeError||/fetch|network|aborted|timed out/i.test(e?.message||'')?'인터넷 연결을 확인해 주세요 · 기기에는 저장됩니다':e?.errorCode?(/cancel/.test(e.errorCode)?'로그인을 마치지 않았습니다. 다시 눌러 주세요':'Microsoft 로그인을 열지 못했습니다. 잠시 뒤 다시 눌러 주세요'):e?.message||'연결하지 못했습니다';
   function press(){const now=phase();if(now==='conflict')return conflictView();if(now==='paused')return unpause();if(now==='off'||now==='login')return connect();go('settings');}
   function busyEditor(){const e=document.activeElement;return !!(e&&e.matches('input,textarea,[contenteditable=true]'))||!!document.querySelector('#modalBg.show,#cmpBg.show,#nowBg.show,#lockScreen.show');}
   function available(){if(!navigator.locks||!crypto.subtle)throw Error('최신 Chrome·Safari에서 다시 열어 주세요');if(settings.lock&&!sessionPw)throw Error('먼저 앱 잠금을 해제해 주세요');}
