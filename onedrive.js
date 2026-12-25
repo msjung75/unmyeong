@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const C=window.SajuSyncCore, GRAPH='https://graph.microsoft.com/v1.0', SCOPES=['Files.ReadWrite.AppFolder'];
-  const OD={account:null,client:null,pass:'',binding:null,folder:null,state:C.empty(),base:null,etags:{},busy:false,active:false,timer:null,dirty:false,retryAt:0,last:0,message:'원드라이브 연결 전',pending:false,epoch:0,need:false,ready:false,touched:false,hiddenAt:0,keyTag:null,keySeen:false,otherKey:null,switchTo:null,quiet:false};
+  const OD={account:null,client:null,pass:'',binding:null,folder:null,state:C.empty(),base:null,etags:{},busy:false,active:false,timer:null,dirty:false,retryAt:0,last:0,message:'원드라이브 연결 전',pending:false,epoch:0,need:false,ready:false,touched:false,hiddenAt:0,keyTag:null,keySeen:false,otherKey:null,switchTo:null,quiet:false,other:false,moving:false};
   const configId=()=>String(window.UNMYEONG_ONEDRIVE_CLIENT_ID||store.get('ug_od_client','')||'').trim().toLowerCase();
   const validId=id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
   const redirectUri=()=>new URL('onedrive-return.html',location.href).href;
@@ -19,11 +19,12 @@
   function phase(){
     if(OD.active)return C.conflicts(OD.state).length?'conflict':'on';
     if(OD.starting||OD.busy)return 'wait';
+    if(OD.other)return 'other';
     if(linked()&&remembered()&&paused())return 'paused';
     if(linked()&&remembered()&&!OD.lost)return OD.need?'login':'wait';
     return OD.ready?'off':'wait';
   }
-  const ACT={off:'연결하기',login:'다시 연결',conflict:'확인하기',paused:'다시 켜기',on:'',wait:''};
+  const ACT={other:'계정 고르기',off:'연결하기',login:'다시 연결',conflict:'확인하기',paused:'다시 켜기',on:'',wait:''};
   function paint(){
     const now=phase(),find=document.querySelector('#dash-find');
     if(find&&window.ugCloud&&!document.querySelector('.dash [data-od-status]'))find.insertAdjacentHTML('beforebegin',window.ugCloud.badge());
@@ -34,7 +35,7 @@
   }
   function status(message){OD.message=message;paint();}
   const say=e=>navigator.onLine===false||e instanceof TypeError||/fetch|network|aborted|timed out/i.test(e?.message||'')?'인터넷 연결을 확인해 주세요 · 기기에는 저장됩니다':e?.errorCode?(/cancel/.test(e.errorCode)?'로그인을 마치지 않았습니다. 다시 눌러 주세요':'Microsoft 로그인을 열지 못했습니다. 잠시 뒤 다시 눌러 주세요'):e?.message||'연결하지 못했습니다';
-  function press(){const now=phase();if(now==='conflict')return conflictView();if(now==='paused')return unpause();if(now==='off'||now==='login')return connect();go('settings');}
+  function press(){const now=phase();if(now==='conflict')return conflictView();if(now==='other')return chooseAccount();if(now==='paused')return unpause();if(now==='off'||now==='login')return connect();go('settings');}
   function busyEditor(){const e=document.activeElement;return !!(e&&e.matches('input,textarea,[contenteditable=true]'))||!!document.querySelector('#modalBg.show,#cmpBg.show,#nowBg.show,#lockScreen.show');}
   function available(){if(!navigator.locks||!crypto.subtle)throw Error('최신 Chrome·Safari에서 다시 열어 주세요');if(settings.lock&&!sessionPw)throw Error('먼저 앱 잠금을 해제해 주세요');}
   function deviceId(){let id=store.get('ug_od_device','');if(!validId(id)){id=crypto.randomUUID();store.set('ug_od_device',id);}return id;}
@@ -199,7 +200,7 @@
       available();
       await navigator.locks.request('unmyeong-onedrive-sync',async()=>{
         if(epoch!==OD.epoch||!OD.active)return;
-        const local=await loadCache();
+        const local=await loadCache()||(OD.initializing?OD.carried:null);OD.carried=null;
         if(local){OD.state=C.merge(OD.state,local.state);if(OD.base===null)OD.base=local.base||{};OD.etags={...local.etags,...OD.etags};}
         if(OD.initializing){
           // A settings tab may have been left open while another tab saved new records.
@@ -239,11 +240,11 @@
     if(typeof back.v==='string'&&back.v){view=back.v;if(people.some(p=>p.id===back.pid))currentId=back.pid;try{history.replaceState({v:view,pid:currentId},'');}catch(e){}}
     if(!settings.lock||sessionPw)render();
   }
-  async function goLogin(quiet=false){
-    const client=await auth(),hint=accountHint();
+  async function goLogin(quiet=false,pick=false){
+    const client=await auth(),hint=pick?null:accountHint();
     tab.set('ug_od_back',JSON.stringify({v:typeof view==='string'?view:'',pid:typeof currentId==='undefined'?null:currentId}));
     OD.quiet=quiet;if(quiet){tab.set('ug_od_quiet','1');store.set('ug_od_auto_at',Date.now());}
-    try{await client.loginRedirect({scopes:SCOPES,...(hint?.username?{loginHint:hint.username}:{}),...(quiet?{prompt:'none'}:{}),redirectUri:redirectUri(),redirectStartPage:new URL('./',location.href).href});}
+    try{await client.loginRedirect({scopes:SCOPES,...(hint?.username?{loginHint:hint.username}:{}),...(quiet?{prompt:'none'}:hint?.username?{}:{prompt:'select_account'}),redirectUri:redirectUri(),redirectStartPage:new URL('./',location.href).href});}
     catch(e){OD.quiet=false;tab.set('ug_od_quiet',null);tab.set('ug_od_back',null);throw e;}
   }
   // 로그인 기간(하루)이 끝났으면, 앱을 막 열었고 아직 아무것도 누르지 않았을 때만 Microsoft에 저절로 다녀온다.
@@ -277,6 +278,50 @@
     finally{OD.connecting=false;paint();}
   }
   const login=connect;
+  // 같은 계정이라도 Microsoft가 번호의 대소문자나 앞자리 0을 다르게 주거나, 전용 폴더가 지워졌다가 새로 생기면 번호가 달라진다.
+  const driveOf=binding=>{const [client,drive]=String(binding||'').split(':');return client&&drive?client.toLowerCase()+':'+drive.toLowerCase().replace(/^0+(?=.)/,''):'';};
+  const bindingOf=folder=>configId()+':'+folder.parentReference.driveId+':'+folder.id;
+  function checkDrive(folder){
+    const previous=store.get('ug_od_binding',null);
+    if(OD.moving||!previous||driveOf(previous)===driveOf(bindingOf(folder))){OD.other=false;return;}
+    OD.other=true;throw Error(OTHER);
+  }
+  const OTHER='전에 연결한 것과 다른 Microsoft 계정입니다. 어느 계정을 쓸지 골라 주세요';
+  function chooseAccount(){
+    const n=Object.keys(C.personMap(people)).length,name=esc(OD.account?.username||'지금 로그인한 계정');
+    _openInfo('<div class="info-title"><div><div class="it-name">어느 계정을 쓰시겠습니까?</div><div class="it-sub">지금 로그인: '+name+'</div></div></div>',
+      '<button class="btn-primary" style="width:100%;margin-top:8px" onclick="ugCloud.previousAccount()">전에 쓰던 계정으로 로그인</button>'
+      +'<p class="section-hint">다른 기기와 함께 쓰던 기록이 그대로 이어집니다.</p>'
+      +'<button class="btn-ghost" style="width:100%;margin-top:14px" onclick="ugCloud.switchAccount()">사본을 저장하고 이 계정으로 바꾸기</button>'
+      +'<p class="section-hint">이 기기의 명식 '+n+'개와 메모를 '+name+' 원드라이브로 옮겨 새로 시작합니다. 전에 쓰던 계정의 파일은 지우지 않습니다. 그 계정에만 있고 이 기기에 없는 기록은 넘어오지 않습니다. 다른 기기도 이 계정으로 다시 연결해야 합니다.</p>');
+  }
+  async function previousAccount(){
+    try{closeInfo();await flushNotebook();if(!await savePeople())throw Error('먼저 이 기기의 기록 저장을 확인해 주세요');OD.moving=false;tab.set('ug_od_intent','1');await goLogin(false,true);}
+    catch(e){tab.set('ug_od_intent',null);status(say(e));toast(OD.message);}
+  }
+  async function switchAccount(){
+    if(OD.active||OD.starting||OD.busy||OD.connecting)return;OD.connecting=true;
+    try{
+      available();closeInfo();await flushNotebook();
+      if(!OD.account||!await savePeople())throw Error('먼저 이 기기의 기록 저장을 확인해 주세요');
+      // 바꾸기 전 모습을 기기 안에도, 파일로도 남긴다. 예전 연결 정보는 새 연결이 끝날 때까지 건드리지 않는다.
+      if(!await idbSet('onedrive-before-switch',{at:Date.now(),binding:store.get('ug_od_binding',null),payload:await buildPayload()}))throw Error('사본을 만들지 못해 바꾸지 않았습니다');
+      await exportData();
+      OD.moving=true;OD.other=false;status('새 계정으로 옮기는 중');await token();await settle();
+    }catch(e){OD.moving=false;if(!OD.need&&!OD.active)OD.other=!!store.get('ug_od_binding',null);status(say(e));toast(OD.message);}
+    finally{OD.connecting=false;paint();}
+  }
+  async function keepOldLink(){
+    // 원래 계정으로 돌아올 때 코드를 다시 묻지 않도록, 예전 연결을 그 드라이브 이름으로 남겨 둔다.
+    const saved=await idbGet(REMEMBER),previous=store.get('ug_od_binding',null);
+    if(saved&&previous&&saved.binding===previous)await idbSet(REMEMBER+':'+driveOf(previous),{...saved,room:store.get('ug_od_room',''),via:store.get('ug_od_viakey',false)});
+  }
+  async function useOldLink(folder){
+    const kept=await idbGet(REMEMBER+':'+driveOf(bindingOf(folder)));if(!kept||kept.client!==configId()||kept.account!==accountId())return false;
+    const pass=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:kept.iv},kept.key,kept.ct)),room=OD.room,via=store.get('ug_od_viakey',false);
+    OD.room=kept.room||'';OD.keyTag=null;OD.pairing=true;store.set('ug_od_viakey',!!kept.via);
+    try{if(await start(pass,false))return true;OD.room=room;store.set('ug_od_viakey',via);return false;}finally{OD.pairing=false;}
+  }
   async function openFolder(){
     const folder=await graph('/me/drive/special/approot');if(!folder.id||!folder.parentReference?.driveId)throw Error('원드라이브 앱 폴더를 확인하지 못했습니다');
     OD.folder=folder.id;return folder;
@@ -285,12 +330,13 @@
   async function settle(){
     tab.set('ug_od_intent',null);
     if(OD.active){await cycle();return;}
-    if(linked()&&remembered()&&!OD.lost){
+    if(linked()&&remembered()&&!OD.lost&&!OD.moving){
       store.set('ug_od_paused',false);OD.need=false;await resume();
       if(OD.active)toast('원드라이브에 다시 연결했습니다');return;
     }
-    await openFolder();const items=await listFolder(),key=await readKey(items);
+    const folder=await openFolder();checkDrive(folder);const items=await listFolder(),key=await readKey(items);
     if(key){if(await join(key))toast('연결했습니다. 명식 '+Object.keys(C.personMap(people)).length+'개를 함께 씁니다');return;}
+    if(await useOldLink(folder)){toast('예전 연결을 다시 이었습니다');return;}
     if(items.some(i=>/^(?:link-[0-9a-f]+-)?device-[0-9a-f-]{36}\.json$/i.test(i.name||''))){askOlder();return;}
     await startFresh();
   }
@@ -358,10 +404,11 @@
     try{
       await auth();if(!OD.account){OD.need=true;status('Microsoft 로그인이 필요합니다'+lastText());await autoLogin();return;}
       const saved=await idbGet(REMEMBER);
+      if(saved&&saved.client===configId()&&saved.account!==accountId()){OD.other=true;status(OTHER);return;}
       if(!saved||saved.client!==configId()||saved.account!==accountId()||saved.binding!==store.get('ug_od_binding',null)){OD.lost=true;status('저장된 연결을 확인해 주세요. 다시 연결하면 이어집니다');return;}
       const pass=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:saved.iv},saved.key,saved.ct));
       if(await start(pass,true))return;
-      if(OD.need)await autoLogin();else if(OD.retry!==false)again();
+      if(OD.need)await autoLogin();else if(!OD.other)again();
     }catch(e){status('자동 연결하지 못했습니다. 잠시 뒤 다시 시도합니다');again();}
   }
   function unpause(){store.set('ug_od_paused',false);status('원드라이브에 연결하는 중');return resume();}
@@ -371,7 +418,7 @@
     if(!await idbDel(REMEMBER)){status('저장된 암호 삭제 실패 · 다시 연결 해제를 눌러 주세요');return;}
     if(OD.client)await OD.client.clearCache();
     store.set('ug_od_account_hint',null);store.set('ug_od_viakey',false);
-    OD.account=null;OD.pass='';OD.need=false;OD.keyTag=null;OD.keySeen=false;OD.otherKey=null;OD.switchTo=null;
+    OD.account=null;OD.pass='';OD.need=false;OD.other=false;OD.moving=false;OD.keyTag=null;OD.keySeen=false;OD.otherKey=null;OD.switchTo=null;
     // Retain the account binding and old-file guard to prevent stale data restoration.
     status('연결 해제됨 · 저장된 동기화 암호 삭제됨');refreshSettings();
   }
@@ -384,16 +431,21 @@
       if(pass.length<8)throw Error('두 기기에서 사용할 같은 동기화 암호를 8자 이상 입력해 주세요');
       OD.pass=pass;if(field){field.value='';field.blur();}
       const folder=await openFolder();
-      const binding=configId()+':'+folder.parentReference.driveId+':'+folder.id;
-      const previous=store.get('ug_od_binding',null);
-      if(previous&&previous!==binding)throw Error('기존 연결과 다른 원드라이브입니다. 기록 보호를 위해 원래 계정으로 로그인해 주세요');
-      OD.binding=binding;OD.state=C.empty();OD.base=null;OD.etags={};OD.uploaded=null;OD.last=0;
+      checkDrive(folder);
+      const binding=bindingOf(folder),previous=store.get('ug_od_binding',null);
+      OD.binding=binding;OD.carried=null;OD.state=C.empty();OD.base=null;OD.etags={};OD.uploaded=null;OD.last=0;
       await flushNotebook();OD.initializing=true;
-      const local=await loadCache();if(local){C.validate(local.state);OD.state=local.state;OD.base=local.base||{};OD.etags=local.etags||{};}
+      let local=await loadCache();
+      if(!local&&previous&&previous!==binding&&driveOf(previous)===driveOf(binding)){
+        // 폴더만 새로 생긴 경우: 이 기기가 알던 순서와 삭제 기록을 이어받고, 파일 표시는 새 폴더에 맞게 비운다.
+        OD.binding=previous;try{local=await loadCache();if(local)local={...local,etags:{}};}catch(e){local=null;}OD.binding=binding;if(local)OD.carried=local;
+      }
+      if(local){C.validate(local.state);OD.state=local.state;OD.base=local.base||{};OD.etags=local.etags||{};}
       // Verify the password against all remote changes before any new cloud write.
       await readCloud();
       if(OD.joining&&!OD.remoteFiles)throw Error('이 연결 코드의 기록이 없습니다. 휴대폰에서 연결 완료 후 코드를 다시 확인해 주세요');
-      OD.active=true;OD.epoch++;store.set('ug_od_binding',binding);store.set('ug_od_linked',true);
+      if(OD.moving)await keepOldLink();
+      OD.active=true;OD.epoch++;OD.moving=false;OD.other=false;store.set('ug_od_binding',binding);store.set('ug_od_linked',true);
       store.set('ug_od_paused',false);store.set('ug_od_room',OD.room);
       if(keep)await remember();else {store.set('ug_od_remember',false);await idbDel(REMEMBER);}
       status('연결됨 · 첫 동기화 중');render();await cycle();return true;
@@ -458,6 +510,7 @@
     const id=configId(),now=phase(),signed=!!OD.account,main=(label,call)=>'<button class="btn-primary" onclick="ugCloud.'+call+'()">'+label+'</button>';
     return '<div class="card od-card"><div class="memo-heading">원드라이브 동기화</div><p class="od-line" data-od-status>'+esc(OD.message)+'</p>'
       +(now==='off'?'<p class="section-hint">한 번 연결하면 적을 때마다 저장하고, 앱을 열 때 다른 기기의 기록을 가져옵니다.</p>'+main('원드라이브 연결하기','login'):'')
+      +(now==='other'?main('전에 쓰던 계정으로 로그인','previousAccount')+'<button class="btn-ghost" onclick="ugCloud.chooseAccount()">지금 계정으로 바꾸기</button><p class="section-hint">지금 로그인: '+esc(OD.account?.username||'')+' · 이 기기의 기록은 그대로 있습니다.</p>':'')
       +(now==='login'?'<p class="section-hint">이 기기의 기록은 그대로 있습니다. 한 번 누르면 이어집니다.</p>'+main('다시 연결','login'):'')
       +(now==='paused'?main('동기화 다시 켜기','unpause'):'')
       +(now==='conflict'?main('두 기기에서 고친 기록 확인','conflicts'):'')
@@ -481,7 +534,7 @@
       +'</details></div>';
   }
   function refreshSettings(){const e=document.getElementById('cloudSettings');if(e)e.innerHTML=settingsHtml();}
-  window.ugCloud={createLink:()=>pair(true),joinLink:code=>pair(false,code),press,unpause,addDevice,startFresh,phase,linked,lastSync:()=>Math.max(OD.last,store.get('ug_od_last',0)),showCode,login,start,pause,resolve,resume,remember:rememberCurrent,disconnect,conflicts:conflictView,sync:()=>{if(!OD.active){toast('원드라이브를 먼저 연결해 주세요');return;}return cycle();},settingsHtml,status:()=>OD.message,
+  window.ugCloud={createLink:()=>pair(true),joinLink:code=>pair(false,code),press,unpause,addDevice,startFresh,chooseAccount,previousAccount,switchAccount,phase,linked,lastSync:()=>Math.max(OD.last,store.get('ug_od_last',0)),showCode,login,start,pause,resolve,resume,remember:rememberCurrent,disconnect,conflicts:conflictView,sync:()=>{if(!OD.active){toast('원드라이브를 먼저 연결해 주세요');return;}return cycle();},settingsHtml,status:()=>OD.message,
     changed(){if(OD.applying)return;if(OD.active){OD.dirty=true;status('이 기기 저장됨 · 원드라이브 전송 대기');schedule(Math.min(2500,Math.max(0,8000-(Date.now()-OD.last))));}},
     badge(){const now=phase();return '<button class="save-status od-badge" data-phase="'+now+'" onclick="ugCloud.press()"><strong>원드라이브</strong><span data-od-status>'+esc(OD.message)+'</span><em data-od-act'+(ACT[now]?'':' hidden')+'>'+ACT[now]+'</em></button>';}
   };
