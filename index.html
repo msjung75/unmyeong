@@ -1255,6 +1255,12 @@ main[data-mode=standard] .card-pillars .compare-inline:has(.fortune-1.is-vacant)
   padding:6px 2px;margin-bottom:4px;font:inherit;font-size:clamp(11px,3cqw,13.5px);line-height:1.35;color:#4a5661;word-break:keep-all}
 #app .chart-sinsal .sin-cell button{cursor:pointer}
 #app .chart-sinsal .sin-cell:empty{min-height:30px}
+
+/* ===== v1.75 · 넘기기 전 비우기 ===== */
+#app .btn-danger{background:#c0392b;border:0;color:#fff;font:inherit;font-size:15px;font-weight:700;
+  padding:13px 16px;border-radius:13px;cursor:pointer;letter-spacing:-.2px}
+#app .btn-danger:disabled{background:#d8a49d;cursor:default}
+#app .btn-ghost.btn-danger-ghost{color:#c0392b;border-color:#f0cdc7}
 </style>
 </head>
 <body>
@@ -2060,11 +2066,16 @@ function showWelcome(){
   store.set('ug_welcomed', true);
   const sub = $('#setup-sub'), body = $('#setup-body');
   $('#setup-title').textContent = '운명공부 시작하기';
-  sub.textContent = '데이터는 이 기기 안에 자동으로 저장됩니다';
-  body.innerHTML = '<div class="guide"><b>기록은 이렇게 보관됩니다</b>'
+  sub.textContent = '생년월일시를 넣으면 사주 명식을 보여주는 만세력입니다';
+  body.innerHTML = '<div class="guide"><b>이 앱은</b>'
+    + '<ol><li>사람을 등록하면 <b>사주 원국·대운·세운·신살</b>을 한 화면에서 봅니다</li>'
+    + '<li>사람마다 <b>메모와 연도별 기록</b>을 남길 수 있습니다</li>'
+    + '<li>인터넷 없이도 열리고, 홈 화면에 추가하면 앱처럼 씁니다</li></ol></div>'
+    + '<div class="guide" style="margin-top:10px"><b>기록은 이렇게 보관됩니다</b>'
     + '<ol><li>입력하시는 즉시 이 기기에 <b>자동 저장</b>됩니다</li>'
     + '<li>앱 업데이트 시에는 같은 주소·브라우저의 데이터를 유지합니다. 다만 브라우저 데이터 삭제·기기 분실·저장공간 정리 때는 사라질 수 있습니다</li>'
-    + '<li><b>원드라이브</b>에 연결하면 다른 기기와 저절로 맞춰지고, 기기를 잃어버려도 기록이 남습니다</li></ol>'
+    + '<li><b>원드라이브</b>에 연결하면 다른 기기와 저절로 맞춰지고, 기기를 잃어버려도 기록이 남습니다</li>'
+    + '<li>기록은 <b>내 기기와 내 원드라이브에만</b> 있습니다. 만든 사람도 다른 누구도 볼 수 없습니다</li></ol>'
     + '</div>'
     + (window.ugCloud?'<button class="btn-primary" style="width:100%;margin-top:12px" onclick="closeSetupGate();ugCloud.login()">다른 기기에서 쓰던 기록 불러오기 (원드라이브)</button>':'')
     + '<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="closeSetupGate();go(\'settings\');$(\'#importFile\').click()">백업 파일 가져오기</button>'
@@ -4808,7 +4819,33 @@ function renderSettings(){
    + '<div class="memo-label" style="margin-top:16px">자동 복구 지점 <span style="font-weight:400;color:#616e7e;font-size:12px">이 기기에 자동 보관 (최근 12개)</span></div><p class="section-hint">기기 안의 복구 지점은 브라우저 데이터와 함께 삭제될 수 있습니다. 별도 파일로도 백업하세요. 내보내기 후 다운로드된 파일을 확인해 주세요.</p>'
    + '<div id="snapList"><div style="font-size:13px;color:#9aa0a8">불러오는 중…</div></div>'
    + '</details></div>'
-   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.74<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
+   + '<div class="card"><div class="memo-label">이 기기 비우기</div>'
+   +   '<p class="section-hint">다른 사람에게 이 앱 주소를 넘기거나 기기를 바꿀 때, 이 기기에 남은 기록을 통째로 지웁니다.</p>'
+   +   '<button class="btn-ghost btn-danger-ghost" style="margin-top:8px" onclick="wipeDevice(1)">모든 데이터 지우기</button></div>'
+   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.75<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
+}
+async function wipeDevice(stage){
+  const n = people.length;
+  if (stage!==2){
+    _openInfo('이 기기에서 모든 데이터 지우기',
+      '<p style="line-height:1.75">이 기기에 저장된 <b>사람 '+n+'명</b>과 메모·기록·복구 지점·설정·잠금 비밀번호를 모두 지우고, 앱을 처음 설치한 상태로 되돌립니다.</p>'
+      +'<p class="section-hint" style="line-height:1.8">· 되돌릴 수 없습니다. 남겨둘 게 있으면 먼저 <b>데이터 내보내기</b>를 하세요.<br>'
+      +'· 원드라이브에 올려둔 사본은 지워지지 않습니다. 그쪽도 비우려면 원드라이브에서 직접 지우세요.<br>'
+      +'· 이 기기의 원드라이브 연결은 함께 해제됩니다.</p>'
+      +'<button class="btn-danger" style="width:100%;margin-top:14px" onclick="wipeDevice(2)">네, 이 기기에서 전부 지웁니다</button>'
+      +'<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="closeInfo()">취소</button>');
+    return;
+  }
+  const btn = document.querySelector('#infoBody .btn-danger');
+  if (btn){ btn.disabled=true; btn.textContent='지우는 중…'; }
+  // 지우기 전에 동기화를 먼저 끊는다. 안 그러면 다시 내려받거나 클라우드까지 비울 수 있다.
+  try{ if (window.ugCloud && ugCloud.linked && ugCloud.linked()) await ugCloud.disconnect(); }catch(e){}
+  try{ if (window.ugCloud && ugCloud.pause) await ugCloud.pause(); }catch(e){}
+  try{ await new Promise(r=>{ const rq=indexedDB.deleteDatabase('ug_db'); rq.onsuccess=rq.onerror=rq.onblocked=()=>r(); setTimeout(r,1500); }); }catch(e){}
+  try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^ug_/.test(k)) ks.push(k); } ks.forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  try{ sessionStorage.clear(); }catch(e){}
+  people=[]; currentId=null; fileHandle=null;
+  location.replace(location.pathname);
 }
 function setOpt(k,v){ settings[k]=v; store.set('ug_settings',settings); toast('설정이 적용되었습니다'); render(); }
 async function exportData(){
