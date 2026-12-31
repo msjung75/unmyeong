@@ -1813,7 +1813,33 @@ async function decryptData(payload, pw, saltB64){
 }
 
 /* ---------- IndexedDB (파일 핸들 보관용) ---------- */
-function idbOpen(){ return new Promise((res,rej)=>{ try{ const r=indexedDB.open('ug_db',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }); }
+let _idbP = null;
+function idbOpen(){
+  if (_idbP) return _idbP;
+  _idbP = new Promise((res,rej)=>{ try{
+    const r=indexedDB.open('ug_db',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+    r.onsuccess=()=>{ const db=r.result;
+      // 연결을 열어두면 deleteDatabase 가 막힌다. 삭제 요청이 오면 바로 닫는다.
+      db.onversionchange=()=>{ try{db.close();}catch(e){} _idbP=null; };
+      db.onclose=()=>{ _idbP=null; };
+      res(db); };
+    r.onerror=()=>{ _idbP=null; rej(r.error); };
+  }catch(e){ _idbP=null; rej(e); } });
+  return _idbP;
+}
+// 기기 안 저장소를 확실히 비운다. 비워졌으면 true.
+async function idbWipe(){
+  try{ const db=await idbOpen();
+    await new Promise(res=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').clear(); tx.oncomplete=()=>res(); tx.onerror=()=>res(); });
+    try{ db.close(); }catch(e){} _idbP=null;
+  }catch(e){ _idbP=null; }
+  await new Promise(r=>{ try{ const rq=indexedDB.deleteDatabase('ug_db'); rq.onsuccess=rq.onerror=rq.onblocked=()=>r(); setTimeout(r,1500);}catch(e){ r(); } });
+  try{ const db=await idbOpen();
+    const left=await new Promise(res=>{ const q=db.transaction('kv').objectStore('kv').getAllKeys(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>res(['?']); });
+    return left.length===0;
+  }catch(e){ return true; }
+}
 async function idbSet(k,v){ try{ const db=await idbOpen(); return new Promise(res=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(v,k); tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); }); }catch(e){ return false; } }
 async function idbGet(k){ try{ const db=await idbOpen(); return new Promise(res=>{ const rq=db.transaction('kv').objectStore('kv').get(k); rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>res(null); }); }catch(e){ return null; } }
 async function idbDel(k){ try{ const db=await idbOpen(); return new Promise(res=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); }); }catch(e){ return false; } }
@@ -1852,8 +1878,9 @@ async function persistAllNow(){
 /* ---------- 자동 복구 지점 (기기 안 스냅샷) ---------- */
 let _snapTimer = null;
 function scheduleSnapshot(payload){
-  const cnt = payload.enc ? (people.filter(x=>!x._temp).length) : (payload.people||[]).length;
-  if (!cnt) return;                       // 0명이면 스냅샷 남기지 않음
+  const real = x => x && x.id!=='sample1';
+  const cnt = payload.enc ? (people.filter(x=>!x._temp && real(x)).length) : (payload.people||[]).filter(real).length;
+  if (!cnt) return;                       // 0명이거나 샘플뿐이면 스냅샷 남기지 않음
   clearTimeout(_snapTimer);
   _snapTimer = setTimeout(()=>saveSnapshot(payload, cnt), 4000);
 }
@@ -4822,7 +4849,7 @@ function renderSettings(){
    + '<div class="card"><div class="memo-label">이 기기 비우기</div>'
    +   '<p class="section-hint">다른 사람에게 이 앱 주소를 넘기거나 기기를 바꿀 때, 이 기기에 남은 기록을 통째로 지웁니다.</p>'
    +   '<button class="btn-ghost btn-danger-ghost" style="margin-top:8px" onclick="wipeDevice(1)">모든 데이터 지우기</button></div>'
-   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.75<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
+   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.76<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
 }
 async function wipeDevice(stage){
   const n = people.length;
@@ -4841,9 +4868,16 @@ async function wipeDevice(stage){
   // 지우기 전에 동기화를 먼저 끊는다. 안 그러면 다시 내려받거나 클라우드까지 비울 수 있다.
   try{ if (window.ugCloud && ugCloud.linked && ugCloud.linked()) await ugCloud.disconnect(); }catch(e){}
   try{ if (window.ugCloud && ugCloud.pause) await ugCloud.pause(); }catch(e){}
-  try{ await new Promise(r=>{ const rq=indexedDB.deleteDatabase('ug_db'); rq.onsuccess=rq.onerror=rq.onblocked=()=>r(); setTimeout(r,1500); }); }catch(e){}
-  try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^ug_/.test(k)) ks.push(k); } ks.forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  let ok=true;
+  try{ ok = await idbWipe(); }catch(e){ ok=false; }
+  try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^ug_/.test(k)) ks.push(k); } ks.forEach(k=>localStorage.removeItem(k)); }catch(e){ ok=false; }
   try{ sessionStorage.clear(); }catch(e){}
+  if (!ok){
+    if (btn){ btn.disabled=false; btn.textContent='다시 시도'; }
+    const b2=document.querySelector('#infoBody');
+    if (b2) b2.insertAdjacentHTML('beforeend','<p class="section-hint" style="color:#c0392b;margin-top:10px">복구 지점 일부가 지워지지 않았습니다. 다른 탭에서 이 앱을 열어두셨다면 닫고 다시 눌러 주세요.</p>');
+    return;
+  }
   people=[]; currentId=null; fileHandle=null;
   location.replace(location.pathname);
 }
@@ -5184,7 +5218,14 @@ async function offerSnapRestore(){
     const real = people.filter(x=>!x._temp && x.id!=='sample1');
     if (real.length) return false;
     const idx = await listSnapshots();
-    const best = (idx||[]).filter(s=>s.count>0)[0];
+    let best = null;
+    for (const s of (idx||[])){
+      if (!s.count) continue;
+      if (s.enc){ best = s; break; }            // 잠금 상태면 들여다볼 수 없으니 그대로 제안
+      const raw = await idbGet('snap:'+s.ts);
+      const list = (raw && raw.people) || [];
+      if (list.some(x=>x && x.id!=='sample1')){ best = s; break; }  // 샘플뿐이면 건너뜀
+    }
     if (!best) return false;
     const d = new Date(best.ts);
     const when = d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());
