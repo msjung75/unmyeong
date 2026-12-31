@@ -1231,8 +1231,8 @@ body{color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:br
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeForm()">
   <div class="modal" role="dialog" aria-modal="true" aria-label="사람 정보 입력">
     <h2 id="formTitle">새 사람 등록</h2>
-    <div class="f-row"><label for="f-name">이름</label><input type="text" id="f-name" placeholder="이름"></div>
-    <div class="f-row"><label for="f-tag">소속·직책 <small style="color:#b8bdc4">선택 — 검색에 사용됩니다</small></label><input type="text" id="f-tag" placeholder="예: 하이트 전무, 종로기업 대표, 대구 거래처"></div>
+    <div class="f-row"><label for="f-name">이름</label><input type="text" id="f-name" name="ug-personname" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="이름"></div>
+    <div class="f-row"><label for="f-tag">소속·직책 <small style="color:#b8bdc4">선택 — 검색에 사용됩니다</small></label><input type="text" id="f-tag" name="ug-tag" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="예: 하이트 전무, 종로기업 대표, 대구 거래처"></div>
     <div class="f-row"><label>성별</label>
       <div class="seg" id="f-gender">
         <button data-v="M" class="on">남자</button><button data-v="F">여자</button>
@@ -1241,10 +1241,10 @@ body{color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:br
       <div class="seg" id="f-cal">
         <button data-v="S" class="on">양력</button><button data-v="L">음력</button><button data-v="LL">음력(윤달)</button>
       </div></div>
-    <div class="f-row"><label for="f-date">생년월일 — 숫자만 입력</label><input type="text" id="f-date" inputmode="numeric" placeholder="예: 19840105" maxlength="10"></div>
-    <div class="f-row"><label for="f-time">출생 시간 — 모르면 비워두세요</label><input type="text" id="f-time" inputmode="numeric" placeholder="예: 0900 또는 9:00" maxlength="5">
+    <div class="f-row"><label for="f-date">생년월일 — 숫자만 입력</label><input type="text" id="f-date" name="ug-birth" autocomplete="off" data-lpignore="true" data-1p-ignore inputmode="numeric" placeholder="예: 19840105" maxlength="10"></div>
+    <div class="f-row"><label for="f-time">출생 시간 — 모르면 비워두세요</label><input type="text" id="f-time" name="ug-birthtime" autocomplete="off" data-lpignore="true" data-1p-ignore inputmode="numeric" placeholder="예: 0900 또는 9:00" maxlength="5">
       <div class="chk"><input type="checkbox" id="f-twin"><label for="f-twin" style="margin:0;font-size:14.5px;color:#444">쌍둥이 동생 — 차시법 적용 <small style="color:#9aa0a8">(같은 시진에 태어난 동생을 다음 시진으로 계산)</small></label></div></div>
-    <div class="f-row"><label for="f-memo">메모</label><input type="text" id="f-memo" placeholder="관계, 특이사항 등 (선택)"></div>
+    <div class="f-row"><label for="f-memo">메모</label><input type="text" id="f-memo" name="ug-note" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="관계, 특이사항 등 (선택)"></div>
     <button class="btn-primary" onclick="saveForm()">저장</button>
     <button class="btn-ghost" id="f-quick" style="border:1.5px dashed #b8bdc4;color:#1e3a5f;font-weight:700" onclick="saveForm(true)">👁 저장 없이 한번 보기</button>
     <button class="btn-ghost" onclick="closeForm()">취소</button>
@@ -1258,7 +1258,7 @@ body{color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:br
     <div class="graph-head"><b>관계도</b>
       <button class="gclose" onclick="closeGraph()">닫기</button>
     </div>
-    <div class="ac-wrap" style="margin-bottom:9px"><input type="text" id="g-search" placeholder="사람 찾기 (이름·생년) — 선택하면 그 사람 중심으로 이동" autocomplete="off" oninput="graphSearch(this.value)" onfocus="graphSearch(this.value)"><div class="ac-list" id="gAcList"></div></div>
+    <div class="ac-wrap" style="margin-bottom:9px"><input type="text" id="g-search" name="ug-gsearch" data-lpignore="true" data-1p-ignore placeholder="사람 찾기 (이름·생년) — 선택하면 그 사람 중심으로 이동" autocomplete="off" oninput="graphSearch(this.value)" onfocus="graphSearch(this.value)"><div class="ac-list" id="gAcList"></div></div>
     <div class="graph-ctrl">
       <div class="gseg" id="graphTypeSeg">
         <button data-v="family" class="on" onclick="setGraphType('family')">가족</button>
@@ -1310,7 +1310,7 @@ body{color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:br
     <div class="logo">🔮</div>
     <h2>운명공부</h2>
     <p>비밀번호를 입력하세요</p>
-    <input type="password" id="lockPw" autocomplete="off" onkeydown="if(event.key==='Enter')tryUnlock()">
+    <input type="password" id="lockPw" name="ug-lock" autocomplete="current-password" onkeydown="if(event.key==='Enter')tryUnlock()">
     <div class="err" id="lockErr"></div>
     <button class="btn-primary" onclick="tryUnlock()">열기</button>
   </div>
@@ -3447,9 +3447,9 @@ function renderHome(){
     + (famRows || '<div style="color:#9aa0a8;font-size:13.5px">등록된 관계가 없습니다. 상대를 먼저 사람으로 등록한 뒤 연결하세요.</div>')
     + (others.length ? '<div class="gseg rel-type-seg" id="relTypeSeg" style="margin-top:12px">'
       + [['family','가족'],['biz','사업'],['love','연애']].map(([k,v])=>'<button data-v="'+k+'" class="'+(k===_relType?'on':'')+'" onclick="setRelType(\''+k+'\')">'+v+'</button>').join('')+'</div>'
-      + '<div class="fam-add"><div class="ac-wrap"><input type="text" id="fam-search" placeholder="사람 검색 (이름·생년)" autocomplete="off" oninput="famSearch(this.value)" onfocus="famSearch(this.value)"><div class="ac-list" id="famAcList"></div></div>'
+      + '<div class="fam-add"><div class="ac-wrap"><input type="text" id="fam-search" name="ug-famsearch" data-lpignore="true" data-1p-ignore placeholder="사람 검색 (이름·생년)" autocomplete="off" oninput="famSearch(this.value)" onfocus="famSearch(this.value)"><div class="ac-list" id="famAcList"></div></div>'
       + '<input type="hidden" id="fam-pid" value="">'
-      + '<input type="text" id="fam-label" list="fam-sug-'+_relType+'" placeholder="관계 (예: '+(_relType==='family'?'부인':_relType==='biz'?'동업자':'연인')+')" style="width:120px">'
+      + '<input type="text" id="fam-label" name="ug-rel" autocomplete="off" data-lpignore="true" data-1p-ignore list="fam-sug-'+_relType+'" placeholder="관계 (예: '+(_relType==='family'?'부인':_relType==='biz'?'동업자':'연인')+')" style="width:120px">'
       + Object.entries(REL_SUG).map(([k,arr])=>'<datalist id="fam-sug-'+k+'">'+arr.map(l=>'<option value="'+l+'">').join('')+'</datalist>').join('')
       + '<button onclick="addRelation(\''+p.id+'\')">연결</button></div>'
       + '<div class="fam-period" id="famPeriod" style="display:'+(_relType==='family'?'none':'flex')+'"><input type="number" id="fam-from" placeholder="시작 연도" min="1950" max="2100"><span>~</span><input type="number" id="fam-to" placeholder="현재(진행중)" min="1950" max="2100"></div>' : '')
@@ -3638,7 +3638,7 @@ function renderNow(){
   $('#nowBody').innerHTML = '<div class="graph-head"><b>현재 — '+esc(p.name)+'</b><button class="gclose" onclick="closeNow()">닫기</button></div>'
     + '<div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center">'
     + '<input type="date" id="now-date" value="'+q.y+'-'+pad2(q.mo)+'-'+pad2(q.d)+'" onchange="nowApply()" style="flex:1;min-width:140px;border:1px solid #dde1e7;border-radius:9px;padding:9px;font-size:15px;font-family:inherit">'
-    + '<input type="text" id="now-time" inputmode="numeric" value="'+pad2(q.h)+pad2(q.min)+'" maxlength="5" onchange="nowApply()" style="width:72px;border:1px solid #dde1e7;border-radius:9px;padding:10px;font-size:15px;font-family:inherit;text-align:center">'
+    + '<input type="text" id="now-time" name="ug-nowtime" autocomplete="off" inputmode="numeric" value="'+pad2(q.h)+pad2(q.min)+'" maxlength="5" onchange="nowApply()" style="width:72px;border:1px solid #dde1e7;border-radius:9px;padding:10px;font-size:15px;font-family:inherit;text-align:center">'
     + '<button class="gclose" style="font-weight:700" onclick="nowApply()">확인</button>'
     + '<button class="gclose" onclick="showNow(\''+p.id+'\')">지금</button></div>'
     + '<div style="font-size:11.5px;color:#9aa0a8;margin:-6px 0 10px">날짜를 누르면 달력이 열립니다 · 시간은 숫자로 (예: 1430)</div>'
@@ -4582,7 +4582,7 @@ function renderList(){
       + '<div class="ganji">'+ganji+'일주</div>'
       + (cm?'':'<button class="ym-del" style="font-size:18px;padding:6px 8px" aria-label="'+esc(p.name)+' 삭제" title="삭제" onclick="event.stopPropagation();delPerson(\''+p.id+'\')">✕</button>')+'</div>';
   }).join('');
-  return '<input class="search" placeholder="이름·소속·직책·생년 검색 (예: 하이트, 전무, 1985)" value="'+esc(window._q||'')+'" oninput="window._q=this.value;renderListOnly()">'
+  return '<input class="search" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore name="saju-find" aria-label="사람 검색" placeholder="이름·소속·직책·생년 검색 (예: 하이트, 전무, 1985)" value="'+esc(window._q||'')+'" oninput="window._q=this.value;renderListOnly()">'
     + sortBar
     + '<div id="listwrap">'+rows+'</div>';
 }
@@ -4685,16 +4685,16 @@ function renderSettings(){
    + '<div class="card"><div style="font-size:18px;font-weight:800;margin-bottom:10px">ChatGPT 풀이</div><p class="section-hint">명식 화면 아래의 <b>GPT 풀이 → ChatGPT에서 풀이</b>를 누르세요. 별도 서버 설정 없이 명식을 복사해 ChatGPT에서 풀이를 받을 수 있습니다.</p>'
    + '<details><summary>앱 내 자동 풀이 · 음성 글 변환 연결</summary>'
    + '<p class="section-hint">관리자가 연결한 GPT 서버가 필요합니다. OpenAI API 키는 앱에 입력하지 않습니다. 접속 코드는 앱을 새로 열면 다시 입력해 주세요.</p>'
-   + '<div class="pw-row"><input type="url" id="ai-server" aria-label="GPT 서버 주소" placeholder="https://연결할-서버" value="'+esc(settings.aiServerUrl||'')+'"></div>'
-   + '<div class="pw-row"><input type="password" id="ai-access" aria-label="서버 접속 코드" autocomplete="off" placeholder="서버 접속 코드"><button onclick="saveAiConnection()">연결 확인</button></div>'
+   + '<div class="pw-row"><input type="url" id="ai-server" name="ug-aiurl" autocomplete="off" data-lpignore="true" data-1p-ignore aria-label="GPT 서버 주소" placeholder="https://연결할-서버" value="'+esc(settings.aiServerUrl||'')+'"></div>'
+   + '<div class="pw-row"><input type="password" id="ai-access" name="ug-aicode" aria-label="서버 접속 코드" autocomplete="new-password" placeholder="서버 접속 코드"><button onclick="saveAiConnection()">연결 확인</button></div>'
    + '<p class="section-hint">'+(settings.aiServerUrl?'서버 주소 저장됨 · 사용 전 연결 확인':'서버 연결 필요')+'</p></details></div>'
    + '<div class="card"><div style="font-size:18px;font-weight:800;margin-bottom:10px">비밀번호 잠금</div>'
    + (!hasCrypto ? '<div class="desc" style="font-size:13px;color:#d4574a">이 환경에서는 암호화를 지원하지 않습니다.</div>'
      : settings.lock
        ? '<div class="desc" style="font-size:13px;color:#2e7d54;margin-bottom:6px">🔒 잠금이 켜져 있습니다. 데이터는 암호화되어 저장됩니다.</div>'
-         + '<div class="pw-row"><input type="password" id="pw-cur" placeholder="현재 비밀번호"><button onclick="removeLock()">잠금 해제</button></div>'
+         + '<div class="pw-row"><input type="password" id="pw-cur" name="ug-pwcur" autocomplete="current-password" placeholder="현재 비밀번호"><button onclick="removeLock()">잠금 해제</button></div>'
        : '<div class="desc" style="font-size:13px;color:#9aa0a8;margin-bottom:6px">비밀번호를 설정하면 앱을 열 때 물어보고, 저장 데이터도 암호화됩니다.<br>⚠️ 비밀번호를 잊으면 데이터를 복구할 수 없습니다.</div>'
-         + '<div class="pw-row"><input type="password" id="pw-new" placeholder="새 비밀번호 (4자 이상)"><input type="password" id="pw-new2" placeholder="다시 입력"><button onclick="setLock()">설정</button></div>')
+         + '<div class="pw-row"><input type="password" id="pw-new" name="ug-pwnew" autocomplete="new-password" placeholder="새 비밀번호 (4자 이상)"><input type="password" id="pw-new2" name="ug-pwnew2" autocomplete="new-password" placeholder="다시 입력"><button onclick="setLock()">설정</button></div>')
    + '</div>'
    + '<div class="card bk-card"><div style="font-size:18px;font-weight:800;margin-bottom:10px">파일로 보관하기</div>'
    + (store.persistent ? '<div class="desc" style="font-size:13px;color:#616e7e;margin-bottom:10px">'+(cloudFresh()?'원드라이브에 저절로 저장되고 있어 꼭 하지 않으셔도 됩니다. 사본을 따로 두고 싶을 때 쓰세요.':'원드라이브에 연결하지 않으셨다면 가끔 파일로 내보내 두세요.')+'<br><b style="color:'+(store.get('ug_lastFileBackup',0)||cloudFresh()?'#3a3f46':'#c0392b')+'">마지막 파일 내보내기: '+_agoTxt(store.get('ug_lastFileBackup',0))+'</b></div>'
@@ -4712,7 +4712,7 @@ function renderSettings(){
    + '<div class="memo-label" style="margin-top:16px">자동 복구 지점 <span style="font-weight:400;color:#616e7e;font-size:12px">이 기기에 자동 보관 (최근 12개)</span></div><p class="section-hint">기기 안의 복구 지점은 브라우저 데이터와 함께 삭제될 수 있습니다. 별도 파일로도 백업하세요. 내보내기 후 다운로드된 파일을 확인해 주세요.</p>'
    + '<div id="snapList"><div style="font-size:13px;color:#9aa0a8">불러오는 중…</div></div>'
    + '</details></div>'
-   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.70<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
+   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.71<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
 }
 function setOpt(k,v){ settings[k]=v; store.set('ug_settings',settings); toast('설정이 적용되었습니다'); render(); }
 async function exportData(){
