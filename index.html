@@ -1211,6 +1211,30 @@ body{color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:br
 .od-card .btn-primary+.btn-ghost,.od-card .btn-ghost+.btn-ghost{margin-top:8px}
 #cloudSettings details,.bk-card details{margin-top:12px}#cloudSettings summary,.bk-card summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:600;color:var(--navy)}
 #cloudSettings summary::before,.bk-card summary::before{content:'＋';margin-right:8px;font-weight:400}#cloudSettings details[open]>summary::before,.bk-card details[open]>summary::before{content:'－'}
+
+/* ===== v1.72 · B 네이비 마감 ===== */
+/* 세운·대운을 아직 안 고른 상태면 빈 칸을 접고 원국 네 기둥에 폭을 돌려준다.
+   운을 켜는 길은 위의 「올해 / 이번 달 / 오늘」 줄에 이미 있다. */
+main[data-mode=standard] .card-pillars .compare-inline:has(.fortune-1.is-vacant):has(.fortune-4.is-vacant){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.compare-inline:has(.fortune-1.is-vacant):has(.fortune-4.is-vacant) .fortune-1,
+.compare-inline:has(.fortune-1.is-vacant):has(.fortune-4.is-vacant) .fortune-4{display:none}
+@media(min-width:700px){
+  main[data-mode=standard] .card-pillars .compare-inline:has(.fortune-1.is-vacant):has(.fortune-4.is-vacant){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* 네 기둥만 보일 땐 타일을 키우고 납작해지지 않게 한다 */
+main[data-mode=standard] .card-pillars .compare-inline:has(.fortune-1.is-vacant):has(.fortune-4.is-vacant) .tile{height:auto;aspect-ratio:1.18/1;max-height:92px;font-size:clamp(32px,10.5cqw,58px)}
+main[data-mode=standard] .card-pillars .compare-inline:has(.fortune-1.is-vacant):has(.fortune-4.is-vacant) .tg,
+main[data-mode=standard] .card-pillars .compare-inline:has(.fortune-1.is-vacant):has(.fortune-4.is-vacant) .btg{font-size:clamp(12px,3.6cqw,17px)}
+/* 걸린 관계가 없는 칸은 회색 띠를 지운다 */
+#app #main .card-pillars .relbar:empty,#app #main .card-pillars .relbar.none{background:transparent}
+/* 메모·비교·공유는 보조 동작답게 */
+#app .quick-row{gap:7px;margin-bottom:10px}
+#app .quick-row button{min-height:42px;font-size:15px;font-weight:650;border-radius:14px;box-shadow:0 1px 3px rgba(30,58,95,.06)}
+#app .quick-row .qmemo{flex:1.35}
+#app .quick-row small{font-size:13px}
+/* 접히는 줄 제목 정렬 */
+#app .home-extras .acc-head b{font-size:17px}
+#app .home-extras .acc-head .preview{font-size:13.5px}
 </style>
 </head>
 <body>
@@ -3519,7 +3543,6 @@ function renderHome(){
    + '<div class="acc" id="acc-rel"><div class="acc-head" onclick="tgAcc(this)"><b>합충파형해</b><div class="preview">'+relationScope+' · '+relationSummary(activeRelations)+'</div><span class="chev">▾</span></div><div class="acc-body">'+cleanRelations(activeRelations)+'</div></div>'
    + famAcc
    + readingAcc
-   + saveStatusHtml()
    + '</section></div>'+renderNotebook(p,mYear)+'</div>';
 }
 
@@ -4712,7 +4735,7 @@ function renderSettings(){
    + '<div class="memo-label" style="margin-top:16px">자동 복구 지점 <span style="font-weight:400;color:#616e7e;font-size:12px">이 기기에 자동 보관 (최근 12개)</span></div><p class="section-hint">기기 안의 복구 지점은 브라우저 데이터와 함께 삭제될 수 있습니다. 별도 파일로도 백업하세요. 내보내기 후 다운로드된 파일을 확인해 주세요.</p>'
    + '<div id="snapList"><div style="font-size:13px;color:#9aa0a8">불러오는 중…</div></div>'
    + '</details></div>'
-   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.71<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
+   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.72<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
 }
 function setOpt(k,v){ settings[k]=v; store.set('ug_settings',settings); toast('설정이 적용되었습니다'); render(); }
 async function exportData(){
