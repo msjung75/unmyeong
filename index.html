@@ -1235,6 +1235,26 @@ main[data-mode=standard] .card-pillars .compare-inline:has(.fortune-1.is-vacant)
 /* 접히는 줄 제목 정렬 */
 #app .home-extras .acc-head b{font-size:17px}
 #app .home-extras .acc-head .preview{font-size:13.5px}
+
+/* ===== v1.73 · 신살 요약 ===== */
+#app .chart-sinsal summary{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;list-style:revert}
+#app .chart-sinsal summary .sin-facts{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-style:normal;font-size:13px;color:var(--mute);min-width:0}
+#app .chart-sinsal summary .sin-facts em{font-style:normal;font-weight:600;font-size:12.5px;color:#59646f;margin-right:-2px}
+#app .chart-sinsal summary .sin-facts .chip{min-width:20px;height:20px;font-size:12.5px;border-radius:6px;color:#fff;margin-left:2px}
+#app .chart-sinsal .sin-hint{margin:8px 0 2px;font-size:12.5px;color:var(--mute)}
+#app .chart-sinsal summary::-webkit-details-marker{display:none}
+#app .chart-sinsal summary::after{content:"▾";margin-left:auto;flex:none;color:#9fa9b3;font-size:12px;line-height:1}
+#app .chart-sinsal[open] summary::after{content:"▴"}
+/* 운을 접었으면 신살 칸도 네 기둥에 맞춘다 */
+#app .sin-grid.sin-fold{grid-template-columns:repeat(4,minmax(0,1fr))}
+#app .sin-grid.sin-fold :is(.sin-1,.sin-2,.sin-3,.sin-4){display:none}
+#app .chart-sinsal .sin-sec{margin-top:10px}
+#app .chart-sinsal .sin-label{font-size:12.5px;color:var(--mute);text-align:center;margin-bottom:4px}
+#app .chart-sinsal .sin-cell{border-right:0;min-height:0}
+#app .chart-sinsal .sin-tag,#app .chart-sinsal .sin-cell button{display:block;width:100%;background:#f3f5f8;border:0;border-radius:9px;
+  padding:6px 2px;margin-bottom:4px;font:inherit;font-size:clamp(11px,3cqw,13.5px);line-height:1.35;color:#4a5661;word-break:keep-all}
+#app .chart-sinsal .sin-cell button{cursor:pointer}
+#app .chart-sinsal .sin-cell:empty{min-height:30px}
 </style>
 </head>
 <body>
@@ -2121,8 +2141,46 @@ const SINSAL_INFO={
  '화개':['華蓋','몰입·탐구·예술·내면의 관심을 상징합니다. 혼자 집중하는 성향과 연결해 보기도 합니다.'],
  '문창':['文昌貴人','학습·글쓰기·표현을 상징하는 귀인입니다. 성적이나 시험 합격을 보장하는 뜻은 아닙니다.'],
  '암록':['暗祿','건록과 육합하는 지지를 찾는 신살로, 드러나지 않는 도움이나 지원을 상징합니다.'],
- '천의':['天醫','돌봄·회복·치유를 상징합니다. 질병 여부나 의료 적성을 판단하는 근거로 쓰지는 않습니다.']
+ '천의':['天醫','돌봄·회복·치유를 상징합니다. 질병 여부나 의료 적성을 판단하는 근거로 쓰지는 않습니다.'],
+ '겁살':['劫煞','빼앗김·예상 밖의 손실을 살피는 자리로 봅니다. 전통적 보조 지표입니다.'],
+ '재살':['災煞','갇힘·구설·송사를 살피는 자리로 봅니다. 수옥살이라고도 합니다.'],
+ '천살':['天煞','사람 힘 밖의 일, 윗사람이나 하늘의 몫으로 보는 자리입니다.'],
+ '지살':['地煞','이동·출발·새 터전을 상징합니다. 역마살보다 스스로 나서는 움직임으로 봅니다.'],
+ '년살':['年煞','도화살과 같은 자리입니다. 매력·인기·표현을 상징합니다.'],
+ '월살':['月煞','메마름·소모를 살피는 자리로 봅니다. 고초살이라고도 합니다.'],
+ '망신살':['亡身煞','드러남·노출을 상징합니다. 창피를 당한다는 뜻으로 단정하지 않습니다.'],
+ '장성살':['將星煞','주도권·중심 자리를 상징합니다. 삼합의 왕지에 해당합니다.'],
+ '반안살':['攀鞍煞','올라탐·승진·자리를 얻음을 상징합니다.'],
+ '역마살':['驛馬煞','이동·변화·바깥 활동을 상징합니다. 십이신살로 센 역마입니다.'],
+ '육해살':['六害煞','지체·소모·반복되는 걸림을 살피는 자리로 봅니다.'],
+ '화개살':['華蓋煞','몰입·탐구·예술과 종교적 관심을 상징합니다. 삼합의 고지에 해당합니다.']
 };
+const NAPEUM=['해중금','노중화','대림목','노방토','검봉금','산두화','간하수','성두토','백랍금','양류목',
+ '천중수','옥상토','벽력화','송백목','장류수','사중금','산하화','평지목','벽상토','금박금',
+ '복등화','천하수','대역토','차천금','상자목','대계수','사중토','천상화','석류목','대해수'];
+const NAPEUM_HANJA=['海中金','爐中火','大林木','路傍土','劍鋒金','山頭火','澗下水','城頭土','白蠟金','楊柳木',
+ '泉中水','屋上土','霹靂火','松柏木','長流水','沙中金','山下火','平地木','壁上土','金箔金',
+ '覆燈火','天河水','大驛土','釵釧金','桑柘木','大溪水','沙中土','天上火','石榴木','大海水'];
+function ganjiIndex(stem,branch){for(let i=0;i<60;i++)if(i%10===stem&&i%12===branch)return i;return -1;}
+function napeumOf(pl){const i=ganjiIndex(pl.stem,pl.branch);return i<0?'':NAPEUM[Math.floor(i/2)];}
+function napeumHanja(pl){const i=ganjiIndex(pl.stem,pl.branch);return i<0?'':NAPEUM_HANJA[Math.floor(i/2)];}
+const SIP2=['겁살','재살','천살','지살','년살','월살','망신살','장성살','반안살','역마살','육해살','화개살'];
+// 삼합국의 생지(申亥寅巳)에서 겁살 자리를 잡고 지지 순서대로 열둘을 센다
+const SAMHAP_BIRTH={0:8,4:8,8:8, 3:11,7:11,11:11, 2:2,6:2,10:2, 1:5,5:5,9:5};
+function sip2Of(baseBranch,branch){
+  const g=SAMHAP_BIRTH[baseBranch]; if(g==null)return '';
+  return SIP2[((branch-((g+9)%12))%12+12)%12];
+}
+function pillarSip2(c,pl){
+  if(!pl)return [];
+  const out=new Map();
+  for(const [label,base] of [['연지',c.pillars.year.branch],['일지',c.pillars.day.branch]]){
+    const nm=sip2Of(base,pl.branch); if(!nm)continue;
+    if(!out.has(nm))out.set(nm,[]);
+    out.get(nm).push(label+' '+E.BRANCHES[base]+' 기준');
+  }
+  return [...out].map(([name,basis])=>({name,basis}));
+}
 function pillarSinsal(c,pl){
  if(!pl)return [];
  const P=c.pillars,ds=P.day.stem,b=E.BRANCHES[pl.branch],out=new Map();
@@ -2141,8 +2199,8 @@ function pillarSinsal(c,pl){
 }
 function showSinsalInfo(i){
  const item=(window._chartSinsal||[])[i];if(!item)return;
- const info=SINSAL_INFO[item.name];
- _openInfo(esc(item.name)+' <small>'+info[0]+'</small>',
+ const info=SINSAL_INFO[item.name]||['','전통 명리에서 쓰는 보조 지표입니다.'];
+ _openInfo(esc(item.name)+(info[0]?' <small>'+info[0]+'</small>':''),
   _infoRow('뜻',info[1])+_infoRow('표시 위치',esc(item.role+' · '+item.glyph))
   +_infoRow('성립 근거',item.basis.map(esc).join('<br>'))
   +_infoRow('계산 기준','역마·도화·화개는 연지와 일지를 각각 기준으로 확인합니다. 같은 신살은 한 번만 표시하고 성립 근거를 함께 보여줍니다. 학파·앱에 따라 기준이 달라질 수 있습니다.')
@@ -3396,18 +3454,33 @@ function renderHome(){
 
 
   window._chartSinsal=[];
+  const sinSlots=[['일운',showDay?quickP.day:null,'sin-wide sin-3'],['월운',showMonth?quickP.month:null,'sin-wide sin-2'],
+    ['세운',showYear?shownYearP:null,'sin-1'],['대운',showLuck?luckSel:null,'sin-4'],
+    ['시주',P.hour,''],['일주',P.day,''],['월주',P.month,''],['연주',P.year,'']];
+  const sinRow=(render)=>sinSlots.map(([role,pl,cls])=>
+    '<div class="sin-cell '+cls+'" aria-label="'+role+'">'+(pl?render(role,pl):'')+'</div>').join('');
+  const tapTag=(role,pl,item,kind)=>{
+    const i=window._chartSinsal.push({...item,role,kind,glyph:E.STEMS[pl.stem]+E.BRANCHES[pl.branch]})-1;
+    return '<button type="button" aria-label="'+role+' '+item.name+' 설명" onclick="showSinsalInfo('+i+')">'+item.name+'</button>';
+  };
   const sinCell=(role,pl,cls='')=>{
     const items=pillarSinsal(c,pl);
-    return '<div class="sin-cell '+cls+'" aria-label="'+role+' 신살">'+items.map(item=>{
-      const i=window._chartSinsal.push({...item,role,glyph:E.STEMS[pl.stem]+E.BRANCHES[pl.branch]})-1;
-      return '<button type="button" aria-label="'+role+' '+item.name+' 설명" onclick="showSinsalInfo('+i+')">'+item.name+'</button>';
-    }).join('')+'</div>';
+    return '<div class="sin-cell '+cls+'" aria-label="'+role+' 신살">'+items.map(item=>tapTag(role,pl,item,'기타신살')).join('')+'</div>';
   };
-  const sinsal='<details class="chart-sinsal"'+(window._chartSinOpen?' open':'')+' ontoggle="window._chartSinOpen=this.open"><summary>신살 <span>이름을 누르면 설명</span></summary><div class="sin-grid'+cols78+'">'
-    +sinCell('일운',showDay?quickP.day:null,'sin-wide sin-3')+sinCell('월운',showMonth?quickP.month:null,'sin-wide sin-2')
-    +sinCell('세운',showYear?shownYearP:null)+sinCell('대운',showLuck?luckSel:null)
-    +sinCell('시주',P.hour)+sinCell('일주',P.day)+sinCell('월주',P.month)+sinCell('연주',P.year)
-    +'</div></details>';
+  const sinCols=cols78+((!showYear&&!showLuck)?' sin-fold':'');
+  const sinFacts='<i class="sin-facts">'
+    +((c.gongmang&&c.gongmang.length)?'<em>공망</em>'+c.gongmang.map(chipChar).join(''):'')
+    +((c.cheoneul&&c.cheoneul.length)?'<em>천을귀인</em>'+c.cheoneul.map(chipChar).join(''):'')
+    +(c.wollyeong?'<em>월령</em>'+chipChar(c.wollyeong):'')
+    +'</i>';
+  const sinsal='<details class="chart-sinsal"'+(window._chartSinOpen?' open':'')+' ontoggle="window._chartSinOpen=this.open"><summary>신살'+sinFacts+'</summary><p class="sin-hint">이름을 누르면 설명이 나옵니다.</p>'
+    +'<div class="sin-sec"><div class="sin-label">납음오행</div><div class="sin-grid'+sinCols+'">'
+      +sinRow((role,pl)=>'<span class="sin-tag">'+napeumOf(pl)+'</span>')+'</div></div>'
+    +'<div class="sin-sec"><div class="sin-label">십이신살</div><div class="sin-grid'+sinCols+'">'
+      +sinRow((role,pl)=>pillarSip2(c,pl).map(item=>tapTag(role,pl,item,'십이신살')).join(''))+'</div></div>'
+    +'<div class="sin-sec"><div class="sin-label">기타신살</div><div class="sin-grid'+sinCols+'">'
+      +sinRow((role,pl)=>pillarSinsal(c,pl).map(item=>tapTag(role,pl,item,'기타신살')).join(''))+'</div></div>'
+    +'</details>';
 
   // 대운 스트립
   const luckStrip = '<div class="card"><div class="strip-title">대운 <small style="color:#9aa0a8;font-weight:500">'+(c.forward?'순행':'역행')+' · 대운수 '+c.luckStart+'</small></div><div class="strip">'
@@ -4735,7 +4808,7 @@ function renderSettings(){
    + '<div class="memo-label" style="margin-top:16px">자동 복구 지점 <span style="font-weight:400;color:#616e7e;font-size:12px">이 기기에 자동 보관 (최근 12개)</span></div><p class="section-hint">기기 안의 복구 지점은 브라우저 데이터와 함께 삭제될 수 있습니다. 별도 파일로도 백업하세요. 내보내기 후 다운로드된 파일을 확인해 주세요.</p>'
    + '<div id="snapList"><div style="font-size:13px;color:#9aa0a8">불러오는 중…</div></div>'
    + '</details></div>'
-   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.72<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
+   + '<div class="card" style="color:#616e7e;font-size:13px;line-height:1.7">운명공부 v1.74<br>명식 옆 메모 · 원드라이브 기기 공유 · GPT 연결<br>절기: 내장 절기표 KST · 음양력 변환 1891~2050<br>등록 인원 '+people.filter(p=>!p._temp).length+'명</div>';
 }
 function setOpt(k,v){ settings[k]=v; store.set('ug_settings',settings); toast('설정이 적용되었습니다'); render(); }
 async function exportData(){
